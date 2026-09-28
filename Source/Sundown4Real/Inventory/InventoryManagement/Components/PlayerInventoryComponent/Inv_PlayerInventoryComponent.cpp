@@ -24,7 +24,7 @@
 #include "Inventory/Widgets/Hotbar/HotbarSlottedItem/Inv_HotbarSlottedItem.h"
 #include "Inventory/Widgets/Inventory/HoverItem/Inv_DragDropHoverItem.h"
 #include "Inventory/Widgets/Inventory/SlottedItems/Inv_SlottedItem.h"
-#include "Inventory/Widgets/Inventory/Spatial/PlayerSpatialInventory/Inv_PlayerSpatialInventory.h"
+#include "Inventory/Widgets/Inventory/Spatial/PlayerSpatialInventory/Inv_PlayerMenu.h"
 #include "Inventory/Widgets/ItemDescription/DescriptionInput/Inv_DescriptionInput.h"
 #include "Inventory/Widgets/ItemDescription/InventoryItemDescription/Inv_InventoryItemDescription.h"
 
@@ -142,7 +142,7 @@ void UInv_PlayerInventoryComponent::ConstructInventory()
 	SuitCustomizerMenu->AddToViewport();
 	SuitCustomizerMenu->SetInventoryComponent(this);
 	
-	InventoryMenu = CreateWidget<UInv_PlayerSpatialInventory>(OwningController.Get(), InventoryMenuClass);
+	InventoryMenu = CreateWidget<UInv_PlayerMenu>(OwningController.Get(), InventoryMenuClass);
 	InventoryMenu->AddToViewport();
 	
 	BindInventoryGridEvent();
