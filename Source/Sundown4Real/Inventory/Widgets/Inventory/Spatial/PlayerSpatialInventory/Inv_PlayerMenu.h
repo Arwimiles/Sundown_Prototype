@@ -7,6 +7,8 @@
 #include "Inv_PlayerMenu.generated.h"
 
 
+class UImage;
+class UInv_CraftingList;
 class UInv_ToolCustomizerMenu;
 class UInv_SuitCustomizerMenu;
 
@@ -15,13 +17,26 @@ class SUNDOWN4REAL_API UInv_PlayerMenu : public UInv_SpatialInventory
 {
 	GENERATED_BODY()
 	
+public:
+	
+	UInv_SuitCustomizerMenu* GetSuitCustomizerMenu() { return SuitCustomizerMenu; }
+	UInv_ToolCustomizerMenu* GetToolCustomizerMenu() { return ToolCustomizerMenu; }
+	UInv_CraftingList* GetCraftingMenu() { return CraftingMenu; }
+	UImage* GetImageBackground() { return ImageBackground; }
+	
 private:
+	
+	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UImage> ImageBackground;
 	
 	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UInv_SuitCustomizerMenu> SuitCustomizerMenu;
 	
 	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UInv_ToolCustomizerMenu> ToolCustomizerMenu;
+	
+	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UInv_CraftingList> CraftingMenu;
 	
 };
  

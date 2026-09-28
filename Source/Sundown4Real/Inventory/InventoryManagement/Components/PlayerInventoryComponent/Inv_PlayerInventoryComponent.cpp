@@ -4,6 +4,7 @@
 #include "Inventory/InventoryManagement/Components/PlayerInventoryComponent/Inv_PlayerInventoryComponent.h"
 
 #include "Blueprint/UserWidget.h"
+#include "Components/Image.h"
 #include "Interaction/Component/Inv_InteractorComponent.h"
 #include "Inventory/InventoryManagement/Utils/Inv_InventoryStatics.h"
 #include "Inventory/Items/InventoryItem/Inv_InventoryItem.h"
@@ -24,6 +25,7 @@
 #include "Inventory/Widgets/Hotbar/HotbarSlottedItem/Inv_HotbarSlottedItem.h"
 #include "Inventory/Widgets/Inventory/HoverItem/Inv_DragDropHoverItem.h"
 #include "Inventory/Widgets/Inventory/SlottedItems/Inv_SlottedItem.h"
+#include "Inventory/Widgets/Inventory/Spatial/InventoryGrid/Inv_InventoryGrid.h"
 #include "Inventory/Widgets/Inventory/Spatial/PlayerSpatialInventory/Inv_PlayerMenu.h"
 #include "Inventory/Widgets/ItemDescription/DescriptionInput/Inv_DescriptionInput.h"
 #include "Inventory/Widgets/ItemDescription/InventoryItemDescription/Inv_InventoryItemDescription.h"
@@ -131,19 +133,16 @@ void UInv_PlayerInventoryComponent::ConstructInventory()
 	if(!OwningController.IsValid()) return;
 	if (!OwningController->IsLocalController()) return;
 	
-	CraftingMenu = CreateWidget<UInv_CraftingList>(OwningController.Get(), CraftingMenuClass);
-	CraftingMenu->AddToViewport();
+	Menu = CreateWidget<UInv_PlayerMenu>(OwningController.Get(), MenuClass);
+	Menu->AddToViewport();
 	
-	ToolCustomizerMenu = CreateWidget<UInv_ToolCustomizerMenu>(OwningController.Get(), ToolCustomizerMenuClass);
-	ToolCustomizerMenu->AddToViewport();
-	ToolCustomizerMenu->SetInventoryComponent(this);
+	UInv_PlayerMenu* PlayerMenu = Cast<UInv_PlayerMenu>(Menu);
+	if (!IsValid(PlayerMenu)) return;
 	
-	SuitCustomizerMenu = CreateWidget<UInv_SuitCustomizerMenu>(OwningController.Get(), SuitCustomizerMenuClass);
-	SuitCustomizerMenu->AddToViewport();
-	SuitCustomizerMenu->SetInventoryComponent(this);
-	
-	InventoryMenu = CreateWidget<UInv_PlayerMenu>(OwningController.Get(), InventoryMenuClass);
-	InventoryMenu->AddToViewport();
+	InventoryMenu = PlayerMenu->GetInventoryGrid();
+	SuitCustomizerMenu = PlayerMenu->GetSuitCustomizerMenu();
+	ToolCustomizerMenu = PlayerMenu->GetToolCustomizerMenu();
+	CraftingMenu = PlayerMenu->GetCraftingMenu();
 	
 	BindInventoryGridEvent();
 	ConstructGridSlotWidgets();
@@ -155,13 +154,12 @@ void UInv_PlayerInventoryComponent::ConstructInventory()
 	CloseToolCustomizerMenu();
 }
 
-void UInv_PlayerInventoryComponent::OpenInventoryMenu()
+void UInv_PlayerInventoryComponent::OnMenuOpened()
 {
-	if (!IsValid(InventoryMenu)) return;
+	UInv_PlayerMenu* PlayerMenu = Cast<UInv_PlayerMenu>(Menu);
+	if (!IsValid(PlayerMenu)) return;
 	
-	InventoryMenu->SetVisibility(ESlateVisibility::SelfHitTestInvisible);
-	bInventoryMenuOpen = true;
-	
+	PlayerMenu->GetImageBackground()->SetVisibility(ESlateVisibility::Visible);
 	if (!OwningController.IsValid()) return;
 	
 	OwningController->ActivateUI();
@@ -170,16 +168,38 @@ void UInv_PlayerInventoryComponent::OpenInventoryMenu()
 	DisableInteraction();
 }
 
-void UInv_PlayerInventoryComponent::CloseInventoryMenu()
+void UInv_PlayerInventoryComponent::OnMenuClosed()
 {
-	if (!IsValid(InventoryMenu)) return;
+	UInv_PlayerMenu* PlayerMenu = Cast<UInv_PlayerMenu>(Menu);
+	if (!IsValid(PlayerMenu)) return;
 	
-	InventoryMenu->SetVisibility(ESlateVisibility::Collapsed);
-	bInventoryMenuOpen = false;
+	PlayerMenu->GetImageBackground()->SetVisibility(ESlateVisibility::Collapsed);
 	
 	if (!OwningController.IsValid()) return;
 	
 	OwningController->DeactivateUI();
+	
+	EnableInteraction();
+}
+
+void UInv_PlayerInventoryComponent::OpenInventoryMenu()
+{
+	if (!IsValid(InventoryMenu)) return;
+	
+	OnMenuOpened();
+	
+	InventoryMenu->SetVisibility(ESlateVisibility::SelfHitTestInvisible);
+	bInventoryMenuOpen = true;
+}
+
+void UInv_PlayerInventoryComponent::CloseInventoryMenu()
+{
+	if (!IsValid(InventoryMenu)) return;
+	
+	OnMenuClosed();
+	
+	InventoryMenu->SetVisibility(ESlateVisibility::Collapsed);
+	bInventoryMenuOpen = false;
 	
 	if (FriendInventoryComponent.IsValid())
 	{
@@ -192,9 +212,6 @@ void UInv_PlayerInventoryComponent::CloseInventoryMenu()
 		ItemDescription->RemoveFromParent();
         ItemDescription = nullptr;
 	}
-
-	
-	EnableInteraction();
 }
 
 
@@ -202,30 +219,21 @@ void UInv_PlayerInventoryComponent::OpenCraftingMenu()
 {
 	if (!IsValid(CraftingMenu)) return;
 	
+	OnMenuOpened();
+	
 	CraftingMenu->RefreshCraftingList();
 	CraftingMenu->SetVisibility(ESlateVisibility::Visible);
 	bCraftingMenuOpen = true;
-	
-	if (!OwningController.IsValid()) return;
-	
-	OwningController->ActivateUI();
-	
-	UnSelectAllHotbarSlots();
-	DisableInteraction();
 }
 
 void UInv_PlayerInventoryComponent::CloseCraftingMenu()
 {
 	if (!IsValid(CraftingMenu)) return;
 	
+	OnMenuClosed();
+	
 	CraftingMenu->SetVisibility(ESlateVisibility::Collapsed);
 	bCraftingMenuOpen = false;
-	
-	if (!OwningController.IsValid()) return;
-	
-	OwningController->DeactivateUI();
-	
-	EnableInteraction();
 }
 
 
@@ -243,10 +251,8 @@ void UInv_PlayerInventoryComponent::OnInventorySlottedItemHovered(UInv_Inventory
 {
 	ItemHoveringOver = Item;
 	
-	
 	UInv_InventoryItemDescription* DescriptionWidget = OnSlottedItemHovered(Item);
 	
-	/*
 	DescriptionWidget->AddInputWidget(EInv_InputType::Drop);
 
 	if (FriendInventoryComponent.IsValid())
@@ -271,10 +277,7 @@ void UInv_PlayerInventoryComponent::OnInventorySlottedItemHovered(UInv_Inventory
 		{
 			DescriptionWidget->AddInputWidget(EInv_InputType::Equip);
 		}
-	
 	}
-	
-	*/
 }
 
 void UInv_PlayerInventoryComponent::OnSlottedItemUnhovered()
@@ -404,18 +407,18 @@ void UInv_PlayerInventoryComponent::ToggleMenus()
 	if (bInventoryMenuOpen)
 	{
 		CloseInventoryMenu();
-		if (bSuitCustomizerMenuOpen)
-		{
-			CloseSuitCustomizerMenu();
-		}
-		if (bToolCustomizerMenuOpen)
-		{
-			CloseToolCustomizerMenu();
-		}
+	}
+	else if (bSuitCustomizerMenuOpen)
+	{
+		CloseSuitCustomizerMenu();
+	}
+	else if (bToolCustomizerMenuOpen)
+	{
+		CloseToolCustomizerMenu();
 	}
 	else if (bCraftingMenuOpen)
 	{
-		CloseCraftingMenu();		
+		CloseCraftingMenu();
 	}
 	else
 	{
@@ -457,20 +460,22 @@ void UInv_PlayerInventoryComponent::OnSlottedItemMouseUp(int32 GridIndex, const 
 
 void UInv_PlayerInventoryComponent::OpenSuitCustomizerMenu()
 {
-	if (!IsValid(SuitCustomizerMenu)) return;
-
-	OpenInventoryMenu();
+	if (!IsValid(SuitCustomizerMenu) || !IsValid(InventoryMenu)) return;
 	
-	SuitCustomizerMenu->SetVisibility(ESlateVisibility::SelfHitTestInvisible);
+	OnMenuOpened();
+
+	InventoryMenu->SetVisibility(ESlateVisibility::Visible);
+	SuitCustomizerMenu->SetVisibility(ESlateVisibility::Visible);
 	bSuitCustomizerMenuOpen = true;
 }
 
 void UInv_PlayerInventoryComponent::CloseSuitCustomizerMenu()
 {
-	if (!IsValid(SuitCustomizerMenu)) return;
-
-	CloseInventoryMenu();
+	if (!IsValid(SuitCustomizerMenu) || !IsValid(InventoryMenu)) return;
 	
+	OnMenuClosed();
+	
+	InventoryMenu->SetVisibility(ESlateVisibility::Collapsed);
 	SuitCustomizerMenu->SetVisibility(ESlateVisibility::Collapsed);
 	bSuitCustomizerMenuOpen = false;
 }
@@ -688,20 +693,22 @@ void UInv_PlayerInventoryComponent::DetermineHotbarSlotAction(int32 HotbarIndex,
 
 void UInv_PlayerInventoryComponent::OpenToolCustomizerMenu()
 {
-	if (!IsValid(ToolCustomizerMenu)) return;
-
-	OpenInventoryMenu();
+	if (!IsValid(ToolCustomizerMenu) || !IsValid(InventoryMenu)) return;
 	
-	ToolCustomizerMenu->SetVisibility(ESlateVisibility::SelfHitTestInvisible);
+	OnMenuOpened();
+
+	InventoryMenu->SetVisibility(ESlateVisibility::Visible);
+	ToolCustomizerMenu->SetVisibility(ESlateVisibility::Visible);
 	bToolCustomizerMenuOpen = true;
 }
 
 void UInv_PlayerInventoryComponent::CloseToolCustomizerMenu()
 {
-	if (!IsValid(ToolCustomizerMenu)) return;
-
-	CloseInventoryMenu();
-
+	if (!IsValid(ToolCustomizerMenu) || !IsValid(InventoryMenu)) return;
+	
+	OnMenuClosed();
+	
+	InventoryMenu->SetVisibility(ESlateVisibility::Collapsed);
 	ToolCustomizerMenu->SetVisibility(ESlateVisibility::Collapsed);
 	bToolCustomizerMenuOpen = false;
 }

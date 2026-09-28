@@ -33,7 +33,6 @@ public:
 	void ToggleMenus();
 	void OpenCraftingMenu();
 	void CloseCraftingMenu();
-	UInv_InventoryItemDescription* OnSlottedItemHovered(UInv_InventoryItem* Item);
 	void OpenSuitCustomizerMenu();
 	void CloseSuitCustomizerMenu();
 	void OpenToolCustomizerMenu();
@@ -51,6 +50,7 @@ public:
 	
 	virtual void OnSlottedItemUnhovered() override;
 
+	UInv_InventoryItemDescription* OnSlottedItemHovered(UInv_InventoryItem* Item);
 	UInv_CraftingList* GetCraftingMenu() const { return CraftingMenu; }
 	
 	UFUNCTION(Server, Reliable)
@@ -96,12 +96,26 @@ private:
 	TWeakObjectPtr<ASunsuitController> OwningController;
 	
 	UPROPERTY()
+	TObjectPtr<UInv_SuitCustomizerMenu> SuitCustomizerMenu;
+	
+	UPROPERTY()
+	TObjectPtr<UInv_ToolCustomizerMenu> ToolCustomizerMenu;
+	
+	UPROPERTY()
+	TObjectPtr<UInv_CraftingList> CraftingMenu;
+	
+	UPROPERTY()
+	TObjectPtr<UInv_InventoryGrid> InventoryMenu;
+	
+	UPROPERTY()
 	TArray<TObjectPtr<UInv_EquippedGridSlot>> EquippedGridSlots;
 	
 	virtual void ConstructInventory() override;
 	virtual void OpenInventoryMenu() override;
 	virtual void CloseInventoryMenu() override;
 	virtual void OnInventorySlottedItemHovered(UInv_InventoryItem* Item) override;
+	void OnMenuOpened();
+	void OnMenuClosed();
 	
 	UFUNCTION()
 	void OnHotbarSlottedItemHovered(UInv_InventoryItem* Item);
@@ -110,7 +124,6 @@ private:
 	void MoveItemToSuitCustomizer(int32 GridIndex);
 	
 	void BroadcastSlotClickedDelegates(UInv_InventoryItem* ItemToEquip, UInv_InventoryItem* ItemToUnequip);
-	
 	
 	// Hotbar functions
 	UFUNCTION()
@@ -124,26 +137,6 @@ private:
 	void CreateHotbarSlottedItem(UInv_InventoryItem* Item, UInv_HotbarSlot* HotbarSlot);
 	UInv_HotbarSlot* GetHotbarSlotWithItem(UInv_InventoryItem* Item);
 	void UnSelectAllHotbarSlots();
-	
-	// Crafting variables
-	
-	UPROPERTY()
-	TObjectPtr<UInv_CraftingList> CraftingMenu;
-	
-	UPROPERTY(EditAnywhere, Category = "Inventory")
-	TSubclassOf<UInv_CraftingList> CraftingMenuClass;
-	
-	UPROPERTY()
-	TObjectPtr<UInv_ToolCustomizerMenu> ToolCustomizerMenu;
-	
-	UPROPERTY(EditAnywhere, Category = "Inventory")
-	TSubclassOf<UInv_ToolCustomizerMenu> ToolCustomizerMenuClass;
-	
-	UPROPERTY()
-	TObjectPtr<UInv_SuitCustomizerMenu> SuitCustomizerMenu;
-	
-	UPROPERTY(EditAnywhere, Category = "Inventory")
-	TSubclassOf<UInv_SuitCustomizerMenu> SuitCustomizerMenuClass;
 
 	UPROPERTY()
 	TObjectPtr<UInv_Hotbar> HotbarMenu;

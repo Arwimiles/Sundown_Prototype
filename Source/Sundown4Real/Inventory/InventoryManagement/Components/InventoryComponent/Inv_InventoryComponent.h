@@ -66,7 +66,7 @@ public:
 	void RefreshInventory();
 
 	void AddRepSubObj(UObject* SubObj);
-	UInv_SpatialInventory* GetInventoryMenu() const { return InventoryMenu; }
+	UInv_SpatialInventory* GetInventoryMenu() const { return Menu; }
 	
 	// Crafting functions
 	UFUNCTION(BlueprintCallable, Category = "Inventory")
@@ -88,10 +88,10 @@ protected:
 	virtual void BeginPlay() override;
 	
 	UPROPERTY()
-    TObjectPtr<UInv_SpatialInventory> InventoryMenu;
+    TObjectPtr<UInv_SpatialInventory> Menu;
 
 	UPROPERTY(EditAnywhere, Category = "Inventory")
-    TSubclassOf<UInv_SpatialInventory> InventoryMenuClass;
+    TSubclassOf<UInv_SpatialInventory> MenuClass;
 	
 	UPROPERTY()
 	TArray<TObjectPtr<UInv_GridSlotStruct>> GridSlots;

@@ -48,9 +48,6 @@ public:
 	void OnSlottedItemUnhovered();
 	
 	void SetInventoryComponent(UInv_PlayerInventoryComponent* Component) { InventoryComponent = Component; }
-	
-	UPROPERTY(meta = (BindWidget))
-	TObjectPtr<UCanvasPanel> CanvasPanel_SuitCustomizer;
 
 private:
 	

@@ -58,8 +58,8 @@ void UInv_StorageInventoryComponent::Interact(UInv_InteractorComponent* Interact
 
 void UInv_StorageInventoryComponent::OpenInventoryMenu()
 {
-    InventoryMenu = CreateWidget<UInv_SpatialInventory>(PlayerController.Get(), InventoryMenuClass);
-    InventoryMenu->AddToViewport();
+    Menu = CreateWidget<UInv_SpatialInventory>(PlayerController.Get(), MenuClass);
+    Menu->AddToViewport();
 	bInventoryMenuOpen = true;
 
     BindInventoryGridEvent();
@@ -79,6 +79,6 @@ void UInv_StorageInventoryComponent::CloseInventoryMenu()
 		ItemDescription->RemoveFromParent();
         ItemDescription = nullptr;
 	}
-	InventoryMenu->RemoveFromParent();
-	InventoryMenu = nullptr;
+	Menu->RemoveFromParent();
+	Menu = nullptr;
 }

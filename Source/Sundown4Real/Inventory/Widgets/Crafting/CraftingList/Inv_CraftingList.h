@@ -26,10 +26,7 @@ public:
 	
 	void RefreshCraftingList();
 
-	
 private:
-	
-
 	
 	TWeakObjectPtr<UInv_PlayerInventoryComponent> InventoryComponent;
 	

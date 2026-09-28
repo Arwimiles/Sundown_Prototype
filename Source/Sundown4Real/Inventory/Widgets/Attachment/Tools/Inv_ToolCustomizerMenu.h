@@ -28,10 +28,6 @@ public:
 	bool TryAddItem(UInv_InventoryItem* Item);
 	
 	void AddTool(UInv_EquippedGridSlot* EquippedGridSlot, const FGameplayTag& EquipmentTypeTag, UInv_InventoryItem* Item);
-	
-	UPROPERTY(meta = (BindWidget))
-	TObjectPtr<UCanvasPanel> CanvasPanel;
-
 
 private:
 	

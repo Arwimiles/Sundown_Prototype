@@ -50,12 +50,12 @@ void UInv_InventoryComponent::TickComponent(float DeltaTime, ELevelTick TickType
 {
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
 	
-	if ((bInventoryMenuOpen == true) & (IsValid(InventoryMenu)))
+	if ((bInventoryMenuOpen == true) & (IsValid(Menu)))
 	{
-		const FVector2D CanvasPosition = UInv_WidgetUtils::GetWidgetPosition(InventoryMenu->GetInventoryGridCanvas());
+		const FVector2D CanvasPosition = UInv_WidgetUtils::GetWidgetPosition(Menu->GetInventoryGridCanvas());
 		const FVector2D MousePosition = UWidgetLayoutLibrary::GetMousePositionOnViewport(GetOwningPlayer());
 	
-		if (CursorExitedCanvas(CanvasPosition, UInv_WidgetUtils::GetWidgetSize(InventoryMenu->GetInventoryGridCanvas()), MousePosition))
+		if (CursorExitedCanvas(CanvasPosition, UInv_WidgetUtils::GetWidgetSize(Menu->GetInventoryGridCanvas()), MousePosition))
 		{
 			return;
 		}
@@ -64,7 +64,7 @@ void UInv_InventoryComponent::TickComponent(float DeltaTime, ELevelTick TickType
 		
 		if (IsValid(ItemDescription))
 		{
-			SetItemDescriptionSizeAndPosition(ItemDescription, InventoryMenu->CanvasPanel);
+			SetItemDescriptionSizeAndPosition(ItemDescription, Menu->CanvasPanel);
 		}
 	}
 }
@@ -181,14 +181,14 @@ UInv_InventoryItemDescription* UInv_InventoryComponent::GetItemDescription()
 	if (!IsValid(ItemDescription))
 	{
 		ItemDescription = CreateWidget<UInv_InventoryItemDescription>(GetOwningPlayer(), ItemDescriptionClass);
-		InventoryMenu->CanvasPanel->AddChild(ItemDescription);
+		Menu->CanvasPanel->AddChild(ItemDescription);
 	}
 	return ItemDescription;
 }
 
 void UInv_InventoryComponent::BindInventoryGridEvent()
 {
-	InventoryMenu->GetInventoryGrid()->OnInventoryGridDragRelease.AddDynamic(this, &ThisClass::OnInventoryGridDragRelease);
+	Menu->GetInventoryGrid()->OnInventoryGridDragRelease.AddDynamic(this, &ThisClass::OnInventoryGridDragRelease);
 }
 
 void UInv_InventoryComponent::SetItemDescriptionSizeAndPosition(UInv_InventoryItemDescription* Description,
@@ -219,8 +219,8 @@ void UInv_InventoryComponent::ConstructGridSlotWidgets()
 {
 	for (auto& GridSlotStruct : GridSlots)
 	{
-		UInv_GridSlotWidget* GridSlotWidget = CreateWidget<UInv_GridSlotWidget>(InventoryMenu.Get(), GridSlotClass);
-		InventoryMenu->AddWidgetToInventoryGrid(GridSlotWidget);
+		UInv_GridSlotWidget* GridSlotWidget = CreateWidget<UInv_GridSlotWidget>(Menu.Get(), GridSlotClass);
+		Menu->AddWidgetToInventoryGrid(GridSlotWidget);
 		
 		UCanvasPanelSlot* GridCPS = UWidgetLayoutLibrary::SlotAsCanvasSlot(GridSlotWidget);
 		GridCPS->SetSize(FVector2D(TileSize));
@@ -483,7 +483,7 @@ void UInv_InventoryComponent::AddItemToGrid(UInv_InventoryItem* Item)
 	FInv_SlotAvailabilityResult Result = HasRoomForItem(Item);
 	UpdateGridSlots(Item, Result.Index);
 	
-	if (!IsValid(InventoryMenu)) return;
+	if (!IsValid(Menu)) return;
 	AddItemWidgetToGridAtIndex(Item, Result.Index);	
 }
 
@@ -491,7 +491,7 @@ void UInv_InventoryComponent::AddItemToGrid(UInv_InventoryItem* Item, FInv_SlotA
 {
 	UpdateGridSlots(Item, Result.Index);
 	
-	if (!IsValid(InventoryMenu)) return;
+	if (!IsValid(Menu)) return;
 	AddItemWidgetToGridAtIndex(Item, Result.Index);	
 }
 
@@ -513,7 +513,7 @@ UInv_InventorySlottedItem* UInv_InventoryComponent::CreateSlottedItem(UInv_Inven
 
 void UInv_InventoryComponent::AddSlottedItemToCanvas(const int32 Index, const FInv_GridFragment* GridFragment,  UInv_InventorySlottedItem* SlottedItem) const
 {
-	InventoryMenu->AddWidgetToInventoryGrid(SlottedItem);
+	Menu->AddWidgetToInventoryGrid(SlottedItem);
 	UCanvasPanelSlot* CanvasSlot = UWidgetLayoutLibrary::SlotAsCanvasSlot(SlottedItem);
 	CanvasSlot->SetSize(GetDrawSize(GridFragment));
 	const FVector2D DrawPos = UInv_WidgetUtils::GetPositionFromIndex(Index, Columns) * TileSize;
