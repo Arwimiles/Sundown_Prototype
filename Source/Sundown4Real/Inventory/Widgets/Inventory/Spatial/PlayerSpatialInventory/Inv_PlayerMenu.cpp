@@ -9,7 +9,7 @@
 #include "Inventory/InventoryManagement/Utils/Inv_InventoryStatics.h"
 #include "Inventory/Widgets/Crafting/RecipeMenu/Inv_RecipeMenu.h"
 #include "Inventory/Widgets/Inventory/Spatial/InventoryGrid/Inv_InventoryGrid.h"
-#include "UI/Database/DatabaseMenu.h"
+#include "Database/Widget/DatabaseMenu.h"
 
 void UInv_PlayerMenu::NativeOnInitialized()
 {
