@@ -4,7 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
-#include "Inv_CraftingList.generated.h"
+#include "Inv_CraftingMenu.generated.h"
 
 class UInv_PlayerInventoryComponent;
 class UInv_CraftingItemDescription;
@@ -16,7 +16,7 @@ class UScrollBox;
 
 
 UCLASS()
-class SUNDOWN4REAL_API UInv_CraftingList : public UUserWidget
+class SUNDOWN4REAL_API UInv_CraftingMenu : public UUserWidget
 {
 	GENERATED_BODY()
 	

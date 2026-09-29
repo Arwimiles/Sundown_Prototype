@@ -23,7 +23,6 @@ class SUNDOWN4REAL_API UInv_SpatialInventory : public UUserWidget
 	
 public:
 	
-	virtual void NativeOnInitialized() override;
 	UCanvasPanel* GetInventoryGridCanvas();
 	UInv_InventoryGrid* GetInventoryGrid() { return InventoryGrid; }
 	void AddWidgetToInventoryGrid(UWidget* Widget);
@@ -31,7 +30,7 @@ public:
 	UPROPERTY(meta = (BindWidget))
     TObjectPtr<UCanvasPanel> CanvasPanel;
 
-private:
+protected:
 	
 	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UInv_InventoryGrid> InventoryGrid;

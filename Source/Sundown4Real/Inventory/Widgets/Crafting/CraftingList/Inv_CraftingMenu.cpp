@@ -1,7 +1,7 @@
 ﻿// Fill out your copyright notice in the Description page of Project Settings.
 
 
-#include "Inv_CraftingList.h"
+#include "Inv_CraftingMenu.h"
 
 #include "AssetRegistry/AssetRegistryModule.h"
 #include "Components/ScrollBox.h"
@@ -14,7 +14,7 @@
 #include "Inventory/Widgets/Crafting/CraftingSlot/Inv_CraftingSlot.h"
 #include "Inventory/Widgets/Inventory/Spatial/SpatialInventory/Inv_SpatialInventory.h"
 
-void UInv_CraftingList::NativeOnInitialized()
+void UInv_CraftingMenu::NativeOnInitialized()
 {
 	Super::NativeOnInitialized();
 	
@@ -23,7 +23,7 @@ void UInv_CraftingList::NativeOnInitialized()
 	CraftingItemDescription->SetVisibility(ESlateVisibility::Collapsed);
 }
 
-void UInv_CraftingList::RefreshCraftingList()
+void UInv_CraftingMenu::RefreshCraftingList()
 {
 	// First remove all references to previous crafting items
 	CraftedItemDataAssets.Empty();
@@ -51,7 +51,7 @@ void UInv_CraftingList::RefreshCraftingList()
 	}
 }
 
-UInv_CraftingSlot* UInv_CraftingList::CreateCraftingSlot(UInv_CraftedItemDataAsset* CraftAsset, const int32 Index)
+UInv_CraftingSlot* UInv_CraftingMenu::CreateCraftingSlot(UInv_CraftedItemDataAsset* CraftAsset, const int32 Index)
 {
 	
 	UInv_CraftingSlot* CraftingSlot = CreateWidget<UInv_CraftingSlot>(GetOwningPlayer(), CraftingSlotClass);
@@ -69,7 +69,7 @@ UInv_CraftingSlot* UInv_CraftingList::CreateCraftingSlot(UInv_CraftedItemDataAss
 	return CraftingSlot;
 }
 
-void UInv_CraftingList::OnCraftingItemClicked(int32 ListIndex, const FPointerEvent& InMouseEvent)
+void UInv_CraftingMenu::OnCraftingItemClicked(int32 ListIndex, const FPointerEvent& InMouseEvent)
 {
 	if (!IsLeftClick(InMouseEvent)) return;
 	
@@ -91,7 +91,7 @@ void UInv_CraftingList::OnCraftingItemClicked(int32 ListIndex, const FPointerEve
 	OnCraftingItemHovered(ListIndex);
 }
 
-void UInv_CraftingList::OnCraftingItemHovered(int32 ListIndex)
+void UInv_CraftingMenu::OnCraftingItemHovered(int32 ListIndex)
 {
 	CraftingItemDescription->ClearRecipeEntries();
 	CraftingItemDescription->SetVisibility(ESlateVisibility::Visible);
@@ -143,17 +143,17 @@ void UInv_CraftingList::OnCraftingItemHovered(int32 ListIndex)
 	
 }
 
-bool UInv_CraftingList::IsRightClick(const FPointerEvent& InMouseEvent) const
+bool UInv_CraftingMenu::IsRightClick(const FPointerEvent& InMouseEvent) const
 {
 	return InMouseEvent.GetEffectingButton() == EKeys::RightMouseButton;
 }
 
-void UInv_CraftingList::AddSlotToScrollBox(UInv_CraftingSlot* CraftingSlot)
+void UInv_CraftingMenu::AddSlotToScrollBox(UInv_CraftingSlot* CraftingSlot)
 {
 	ScrollBox->AddChild(CraftingSlot);
 }
 
-bool UInv_CraftingList::IsLeftClick(const FPointerEvent& InMouseEvent) const
+bool UInv_CraftingMenu::IsLeftClick(const FPointerEvent& InMouseEvent) const
 {
 	return InMouseEvent.GetEffectingButton() == EKeys::LeftMouseButton;
 }

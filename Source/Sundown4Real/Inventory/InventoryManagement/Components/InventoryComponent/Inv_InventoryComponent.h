@@ -15,7 +15,7 @@ enum class EInv_GridSlotState : uint8;
 struct FInv_ImageFragment;
 struct FInv_GridFragment;
 struct FInv_ItemManifest;
-class UInv_CraftingList;
+class UInv_CraftingMenu;
 class UInv_ItemPopUp;
 class UInv_SlottedItem;
 class UInv_GridSlotWidget;
@@ -123,6 +123,7 @@ protected:
 	APlayerController* GetOwningPlayer() const;
 	void BindInventoryGridEvent();
 	bool InventoryHasSlottedItem(UInv_SlottedItem* SlottedItem);
+	bool CursorExitedCanvas(const FVector2D& CanvasPosition, const FVector2D& CanvasSize, const FVector2D& Location);
 
 	/**
 	* A less lightweight version of RefreshInventory that checks if there is room every time it adds an item
@@ -184,7 +185,6 @@ private:
 	bool IsUpperLeftSlot(const UInv_GridSlotStruct* GridSlot, const UInv_GridSlotStruct* SubGridSlot) const;
 	bool DoesItemTypeMatch(const UInv_InventoryItem* SubItem, const FGameplayTag& ItemType) const;
 	bool IsInGridBounds(const int32 StartIndex, const FIntPoint& ItemDimensions) const;
-	bool CursorExitedCanvas(const FVector2D& CanvasPosition, const FVector2D& CanvasSize, const FVector2D& Location);
 	void ClearGridSlotsOfInfo();
 	void TransferItemAtIndex(int32 Index);
 	

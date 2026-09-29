@@ -8,12 +8,6 @@
 #include "Inventory/Widgets/Inventory/Spatial/InventoryGrid/Inv_InventoryGrid.h"
 #include "Blueprint/WidgetTree.h"
 
-void UInv_SpatialInventory::NativeOnInitialized()
-{
-	Super::NativeOnInitialized();
-	
-}
-
 UCanvasPanel* UInv_SpatialInventory::GetInventoryGridCanvas()
 {
 	return CanvasPanel;

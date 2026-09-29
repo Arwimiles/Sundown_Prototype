@@ -37,6 +37,12 @@ public:
 	void CloseSuitCustomizerMenu();
 	void OpenToolCustomizerMenu();
 	void CloseToolCustomizerMenu();
+	virtual void OpenInventoryMenu() override;
+	void SetIsInventoryOpen(bool state);
+	
+	// Functions that will hide or show the storage menu if you're interacting with one
+	void ShowStorageMenu();
+	void HideStorageMenu();
 	
 	void SpawnDroppedItem(FInv_ItemManifest ItemManifest);
 	void SpawnDroppedItem(UInv_InventoryItem* Item);
@@ -51,7 +57,7 @@ public:
 	virtual void OnSlottedItemUnhovered() override;
 
 	UInv_InventoryItemDescription* OnSlottedItemHovered(UInv_InventoryItem* Item);
-	UInv_CraftingList* GetCraftingMenu() const { return CraftingMenu; }
+	UInv_CraftingMenu* GetCraftingMenu() const { return CraftingMenu; }
 	
 	UFUNCTION(Server, Reliable)
 	void Server_DropItem(UInv_InventoryItem* Item);
@@ -102,17 +108,14 @@ private:
 	TObjectPtr<UInv_ToolCustomizerMenu> ToolCustomizerMenu;
 	
 	UPROPERTY()
-	TObjectPtr<UInv_CraftingList> CraftingMenu;
-	
-	UPROPERTY()
 	TObjectPtr<UInv_InventoryGrid> InventoryMenu;
 	
 	UPROPERTY()
 	TArray<TObjectPtr<UInv_EquippedGridSlot>> EquippedGridSlots;
 	
 	virtual void ConstructInventory() override;
-	virtual void OpenInventoryMenu() override;
-	virtual void CloseInventoryMenu() override;
+	void ConstructCraftingMenu();
+
 	virtual void OnInventorySlottedItemHovered(UInv_InventoryItem* Item) override;
 	void OnMenuOpened();
 	void OnMenuClosed();
@@ -150,6 +153,13 @@ private:
 	UPROPERTY()
 	TArray<TObjectPtr<UInv_HotbarSlot>> HotbarSlots;
 	
+	UPROPERTY()
+	TObjectPtr<UInv_CraftingMenu> CraftingMenu;
+	
+	UPROPERTY(EditAnywhere, Category = "Hotbar")
+	TSubclassOf<UInv_CraftingMenu> CraftingMenuClass;
+	
+	bool bPlayerMenuOpen;
 	bool bCraftingMenuOpen;
 	bool bSuitCustomizerMenuOpen;
 	bool bToolCustomizerMenuOpen;
