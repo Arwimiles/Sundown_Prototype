@@ -3,18 +3,48 @@
 
 #include "DatabaseMenu.h"
 
+#include "Components/ScrollBox.h"
 #include "Database/Data Asset/DatabankDataAsset.h"
 #include "Database/Widgets/NewButton/NewButtonComeOnPlease.h"
 #include "Database/Widgets/CollapsableVerticalBox/CollapsableVerticalBox.h"
 #include "Database/Structs/DatabankStruct/DatabankStruct.h"
+#include "Database/Widgets/DatabankEntryButton/DatabankEntryButton.h"
 
 void UDatabaseMenu::NativeOnInitialized()
 {
 	Super::NativeOnInitialized();
 	
-	for (auto& List : ExpandableLists)
+	for (auto& ExpandableList : ExpandableLists)
 	{
-		PopulateList(VerticalBox_Parent, List.Get());
+		const FDatabankStruct& DatabankStruct = ExpandableList.Get();
+		
+		UCollapsableVerticalBox* VerticalBox = CreateWidget<UCollapsableVerticalBox>(GetOwningPlayer(), CollapsableVerticalBoxClass);
+		VerticalBox->SetCollapseButtonName(DatabankStruct.GetName());
+		VerticalBox->SetHierarchyLevel(0);
+		ScrollBox_Parent->AddChild(VerticalBox);
+		ChildVerticalBoxes.Add(VerticalBox);
+		
+		for (auto& DataAsset : DatabankStruct.GetExpandableButtons())
+		{
+			UDatabankEntryButton* Button = CreateWidget<UDatabankEntryButton>(GetOwningPlayer(), DatabankButtonClass);
+			Button->SetButtonName(DataAsset->GetEntryName());
+			VerticalBox->AddDatabankEntryButton(Button);
+		}
+
+		for (auto& List : DatabankStruct.GetExpandableLists())
+		{
+			PopulateList(VerticalBox, List.Get());
+		}
+		
+		VerticalBox->CollapseVerticalBoxWithChildren();
+	}
+}
+
+void UDatabaseMenu::UnselectButtons()
+{
+	for (auto& VerticalBox : ChildVerticalBoxes)
+	{
+		VerticalBox->UnselectButtons();
 	}
 }
 
@@ -24,18 +54,19 @@ void UDatabaseMenu::PopulateList(UCollapsableVerticalBox* ParentVerticalBox, con
 	
 	UCollapsableVerticalBox* VerticalBox = CreateWidget<UCollapsableVerticalBox>(GetOwningPlayer(), CollapsableVerticalBoxClass);
 	VerticalBox->SetCollapseButtonName(DatabankStruct.GetName());
+	VerticalBox->SetDatabaseMenu(this);
 	ParentVerticalBox->AddChildVerticalBox(VerticalBox);
 	
 	for (auto& DataAsset : DatabankStruct.GetExpandableButtons())
 	{
-		UNewButtonComeOnPlease* Button = CreateWidget<UNewButtonComeOnPlease>(GetOwningPlayer(), DatabankButtonClass);
+		UDatabankEntryButton* Button = CreateWidget<UDatabankEntryButton>(GetOwningPlayer(), DatabankButtonClass);
 		Button->SetButtonName(DataAsset->GetEntryName());
+		Button->SetDatabankDataAsset(DataAsset);
 		VerticalBox->AddDatabankEntryButton(Button);
 	}
 
 	for (auto& List : DatabankStruct.GetExpandableLists())
 	{
-		
 		PopulateList(VerticalBox, List.Get());
 	}
 }

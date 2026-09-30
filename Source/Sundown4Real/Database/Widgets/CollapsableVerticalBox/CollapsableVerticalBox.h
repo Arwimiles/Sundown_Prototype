@@ -6,6 +6,9 @@
 #include "Blueprint/UserWidget.h"
 #include "CollapsableVerticalBox.generated.h"
 
+class UDatabaseMenu;
+class UDatabankDataAsset;
+class UDatabankEntryButton;
 class UNewButtonComeOnPlease;
 class UVerticalBox;
 
@@ -20,21 +23,35 @@ public:
 	virtual void NativeOnInitialized() override;
 	
 	void SetCollapseButtonName(FText Name);
+	void SetHierarchyLevel(int32 Level);
+	void SetDatabaseMenu(UDatabaseMenu* DatabaseMenu);
 	void AddChildVerticalBox(UCollapsableVerticalBox* VerticalBox);
-	void AddDatabankEntryButton(UNewButtonComeOnPlease* Button);
+	void AddDatabankEntryButton(UDatabankEntryButton* Button);
+	void UnselectButtons();
 	
 	UFUNCTION()
 	void ToggleCollapse();
 	
+	UFUNCTION()
+	void OnDatabaseEntryButtonClicked(UDatabankDataAsset* DataAsset);
+	
 	void ExpandVerticalBox();
 	void CollapseVerticalBox();
+	void CollapseVerticalBoxWithChildren();
 
 private:
 	
 	bool bIsCollapsed;
 	
+	int32 Hierarchy_Level;
+	
+	TWeakObjectPtr<UDatabaseMenu> DatabaseMenuReference;
+	
 	UPROPERTY()
 	TArray<TObjectPtr<UCollapsableVerticalBox>> ChildVerticalBoxes;
+	
+	UPROPERTY()
+	TArray<TObjectPtr<UDatabankEntryButton>> DatabankEntryButtons;
 	
 	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UVerticalBox> VerticalBox_Collapsable;

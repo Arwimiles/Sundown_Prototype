@@ -7,7 +7,9 @@
 #include "DatabaseMenu.generated.h"
 
 
-class UNewButtonComeOnPlease;
+class UDatabankDisplay;
+class UDatabankEntryButton;
+class UScrollBox;
 class UCollapsableVerticalBox;
 struct FDatabankStruct;
 
@@ -19,13 +21,21 @@ class SUNDOWN4REAL_API UDatabaseMenu : public UUserWidget
 public:
 	
 	virtual void NativeOnInitialized() override;
+	void UnselectButtons();
+	UDatabankDisplay* GetDatabankDisplay() { return DatabankDisplay; }
 	
 private:
 	
 	void PopulateList(UCollapsableVerticalBox* ParentVerticalBox, const FDatabankStruct& DatabankStruct);
 	
 	UPROPERTY(meta = (BindWidget))
-	TObjectPtr<UCollapsableVerticalBox> VerticalBox_Parent;
+	TObjectPtr<UScrollBox> ScrollBox_Parent;
+	
+	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UDatabankDisplay> DatabankDisplay;
+	
+	UPROPERTY()
+	TArray<TObjectPtr<UCollapsableVerticalBox>> ChildVerticalBoxes;
 	
 	UPROPERTY(EditAnywhere, Category = "Databank")
 	TArray<TInstancedStruct<FDatabankStruct>> ExpandableLists;	
@@ -34,5 +44,5 @@ private:
 	TSubclassOf<UCollapsableVerticalBox> CollapsableVerticalBoxClass;
 	
 	UPROPERTY(EditAnywhere, Category = "Databank")
-	TSubclassOf<UNewButtonComeOnPlease> DatabankButtonClass;
+	TSubclassOf<UDatabankEntryButton> DatabankButtonClass;
 };

@@ -4,6 +4,7 @@
 #include "NewButtonComeOnPlease.h"
 
 #include "Components/Image.h"
+#include "Components/Spacer.h"
 #include "Components/TextBlock.h"
 
 FReply UNewButtonComeOnPlease::NativeOnMouseButtonDown(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent)
@@ -13,21 +14,44 @@ FReply UNewButtonComeOnPlease::NativeOnMouseButtonDown(const FGeometry& InGeomet
 	return FReply::Handled();
 }
 
-void UNewButtonComeOnPlease::SetButtonName(FText Name)
+void UNewButtonComeOnPlease::SetButtonName(const FText& Name)
 {
 	Text_ButtonName->SetText(Name);
 }
 
-void UNewButtonComeOnPlease::SetCollapsed()
+void UNewButtonComeOnPlease::SetSpacer(int32 HierarchyLevel)
+{
+	FVector2D SpacerSize;
+	SpacerSize.Y = 0;
+	SpacerSize.X = (HierarchyLevel * SpacerLength) + Spacer_Hierarchy->GetSize().X;
+	Spacer_Hierarchy->SetSize(SpacerSize);
+}
+
+void UNewButtonComeOnPlease::OnCollapsed()
 {
 	if (!IsValid(ArrowRight)) return;
 	
 	Image_Arrow->SetBrushFromTexture(ArrowRight);
 }
 
-void UNewButtonComeOnPlease::SetExpanded()
+void UNewButtonComeOnPlease::OnExpanded()
 {
 	if (!IsValid(ArrowDown)) return;
 	
 	Image_Arrow->SetBrushFromTexture(ArrowDown);
+}
+
+void UNewButtonComeOnPlease::NativeOnMouseEnter(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent)
+{
+	Super::NativeOnMouseEnter(InGeometry, InMouseEvent);
+	
+	Image_Background->SetBrushFromTexture(Background_Hovered);
+}
+
+void UNewButtonComeOnPlease::NativeOnMouseLeave(const FPointerEvent& InMouseEvent)
+{
+	Super::NativeOnMouseLeave(InMouseEvent);
+	
+	Image_Background->SetBrushFromTexture(Background_Unhovered);
+
 }
