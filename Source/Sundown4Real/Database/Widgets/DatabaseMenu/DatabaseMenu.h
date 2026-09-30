@@ -6,11 +6,12 @@
 #include "Blueprint/UserWidget.h"
 #include "DatabaseMenu.generated.h"
 
-/**
- * 
- */
+
+class UDatabankDataAsset;
+
 UCLASS()
 class SUNDOWN4REAL_API UDatabaseMenu : public UUserWidget
 {
 	GENERATED_BODY()
+	
 };

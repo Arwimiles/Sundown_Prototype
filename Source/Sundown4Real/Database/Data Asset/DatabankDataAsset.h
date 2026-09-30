@@ -15,6 +15,14 @@ class SUNDOWN4REAL_API UDatabankDataAsset : public UDataAsset
 {
 	GENERATED_BODY()
 	
+public:
+	
+	bool GetIsDiscovered() const { return bIsDiscovered; }
+	FText GetEntryName() const { return Name; }
+	FText GetDescription() const { return Description; }
+	UTexture2D* GetImage() const { return Image; }
+	FGameplayTag GetDatabankTag() const { return DatabankTag; }
+	
 private:
 	
 	UPROPERTY(EditAnywhere, Category = "Inventory")
