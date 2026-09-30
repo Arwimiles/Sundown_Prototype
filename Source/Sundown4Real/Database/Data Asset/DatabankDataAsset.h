@@ -3,7 +3,6 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "GameplayTagContainer.h"
 #include "Engine/DataAsset.h"
 #include "DatabankDataAsset.generated.h"
 
@@ -21,7 +20,6 @@ public:
 	FText GetEntryName() const { return Name; }
 	FText GetDescription() const { return Description; }
 	UTexture2D* GetImage() const { return Image; }
-	FGameplayTag GetDatabankTag() const { return DatabankTag; }
 	
 private:
 	
@@ -36,8 +34,5 @@ private:
 	
 	UPROPERTY(EditAnywhere, Category = "Inventory")
 	TObjectPtr<UTexture2D> Image{nullptr};
-	
-	UPROPERTY(EditAnywhere, Category = "Inventory", meta = (Categories="Databank"))
-	FGameplayTag DatabankTag;
 	
 };
