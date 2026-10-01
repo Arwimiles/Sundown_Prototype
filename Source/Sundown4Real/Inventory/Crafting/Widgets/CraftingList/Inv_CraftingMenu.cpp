@@ -10,8 +10,8 @@
 #include "Inventory/Items/DataAssets/CraftedItemDataAsset/Inv_CraftedItemDataAsset.h"
 #include "Inventory/Items/Fragments/FragmentTags/Inv_FragmentTags.h"
 #include "Inventory/Items/Fragments/ItemFragment/Inv_ItemFragment.h"
-#include "Inventory/Widgets/Crafting/CraftingItemDescription/Inv_CraftingItemDescription.h"
-#include "Inventory/Widgets/Crafting/CraftingSlot/Inv_CraftingSlot.h"
+#include "Inventory/Crafting/Widgets/CraftingItemDescription/Inv_CraftingItemDescription.h"
+#include "Inventory/Crafting/Widgets/CraftingSlot/Inv_CraftingSlot.h"
 #include "Inventory/Widgets/Inventory/Spatial/SpatialInventory/Inv_SpatialInventory.h"
 
 void UInv_CraftingMenu::NativeOnInitialized()
@@ -102,7 +102,6 @@ void UInv_CraftingMenu::OnCraftingItemHovered(int32 ListIndex)
 	const auto& Manifest = CraftedItemDataAsset->GetItemManifest();
 	Manifest.AssimilateInventoryFragments(CraftingItemDescription.Get());
 	
-		
 	TMap<UInv_ItemDataAsset*, int32> Recipe = CraftedItemDataAsset->GetRecipe();
 	if (Recipe.IsEmpty()) return;
 

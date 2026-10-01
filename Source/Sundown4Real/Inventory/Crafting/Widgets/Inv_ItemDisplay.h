@@ -4,35 +4,26 @@
 
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
-#include "Inv_RecipeEntry.generated.h"
+#include "Inv_ItemDisplay.generated.h"
 
 class UTextBlock;
 class UImage;
-/**
- * 
- */
+
 UCLASS()
-class SUNDOWN4REAL_API UInv_RecipeEntry : public UUserWidget
+class SUNDOWN4REAL_API UInv_ItemDisplay : public UUserWidget
 {
 	GENERATED_BODY()
 	
 public:
 	
-	void SetQuantity(int32 AmountOfItem, int32 AmountOfItemNeeded) const;
 	void SetImageIcon(UTexture2D* Image) const;
 	void SetItemName(const FText& ItemName) const;
 	
-private:
+protected:
 	
 	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UImage> Image_Icon;
 	
 	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UTextBlock> Text_ItemName;
-	
-	UPROPERTY(meta = (BindWidget))
-	TObjectPtr<UTextBlock> Text_ItemQuantity;
-	
-	UPROPERTY(EditDefaultsOnly)
-	FSlateColor NotEnoughItemColor;
 };

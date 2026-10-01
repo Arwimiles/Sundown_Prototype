@@ -5,7 +5,7 @@
 
 #include "Components/HorizontalBox.h"
 #include "Components/Image.h"
-#include "Inventory/Widgets/Crafting/RecipeEntry/Inv_RecipeEntry.h"
+#include "Inventory/Crafting/Widgets/RecipeEntry/Inv_RecipeEntry.h"
 
 void UInv_CraftingItemDescription::ClearRecipeEntries()
 {

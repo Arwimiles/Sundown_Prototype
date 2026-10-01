@@ -19,7 +19,7 @@
 #include "Inventory/Widgets/Attachment/EquippedSlottedItem/Inv_EquippedSlottedItem.h"
 #include "Inventory/Widgets/Attachment/Suit/Inv_SuitCustomizerMenu.h"
 #include "Inventory/Widgets/Attachment/Tools/Inv_ToolCustomizerMenu.h"
-#include "Inventory/Widgets/Crafting/CraftingList/Inv_CraftingMenu.h"
+#include "Inventory/Crafting/Widgets/CraftingList/Inv_CraftingMenu.h"
 #include "Inventory/Widgets/Hotbar/HotbarMenu/Inv_Hotbar.h"
 #include "Inventory/Widgets/Hotbar/HotbarSlot/Inv_HotbarSlot.h"
 #include "Inventory/Widgets/Hotbar/HotbarSlottedItem/Inv_HotbarSlottedItem.h"

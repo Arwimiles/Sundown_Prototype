@@ -191,7 +191,7 @@ void UInv_InventoryComponent::BindInventoryGridEvent()
 	Menu->GetInventoryGrid()->OnInventoryGridDragRelease.AddDynamic(this, &ThisClass::OnInventoryGridDragRelease);
 }
 
-void UInv_InventoryComponent::SetItemDescriptionSizeAndPosition(UInv_InventoryItemDescription* Description,
+void UInv_InventoryComponent::SetItemDescriptionSizeAndPosition(UInv_ItemDescription* Description,
                                                                 UCanvasPanel* Canvas) const
 {
 	UCanvasPanelSlot* ItemDescriptionCPS = UWidgetLayoutLibrary::SlotAsCanvasSlot(Description);
@@ -454,7 +454,7 @@ void UInv_InventoryComponent::SetSlottedItemImage(const UInv_InventorySlottedIte
 void UInv_InventoryComponent::SetSlottedItemBackground(const UInv_InventorySlottedItem* SlottedItem, const FInv_GridFragment* GridFragment) const
 {
 	FVector4d RadiusVector;
-	float Radius = (TileSize - SlottedItem->GetPadding().Top * 2) / 2;
+	float Radius = (TileSize - SlottedItem->GetBackgroundPadding() * 2) / 2;
 	RadiusVector.X = Radius;
 	RadiusVector.Y = Radius;
 	RadiusVector.Z = Radius;

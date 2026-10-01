@@ -9,6 +9,7 @@
 #include "Inventory/InventoryManagement/GridSlot/GridTypes/Inv_GridTypes.h"
 #include "Inv_InventoryComponent.generated.h"
 
+class UInv_ItemDescription;
 class UInv_InventorySlottedItem;
 class UDragDropOperation;
 enum class EInv_GridSlotState : uint8;
@@ -77,7 +78,7 @@ public:
 	FInventoryItemChange OnItemRemoved;
 	FNoRoomInInventory NoRoomInInventory;
 	
-	void SetItemDescriptionSizeAndPosition(UInv_InventoryItemDescription* Description, UCanvasPanel* Canvas) const;
+	void SetItemDescriptionSizeAndPosition(UInv_ItemDescription* Description, UCanvasPanel* Canvas) const;
 	
 	UFUNCTION()
 	UInv_InventoryItemDescription* GetItemDescription();

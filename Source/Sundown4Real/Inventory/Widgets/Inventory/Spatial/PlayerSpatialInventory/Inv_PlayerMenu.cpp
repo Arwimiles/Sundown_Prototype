@@ -7,7 +7,7 @@
 #include "Components/WidgetSwitcher.h"
 #include "Inventory/InventoryManagement/Components/PlayerInventoryComponent/Inv_PlayerInventoryComponent.h"
 #include "Inventory/InventoryManagement/Utils/Inv_InventoryStatics.h"
-#include "Inventory/Widgets/Crafting/RecipeMenu/Inv_RecipeMenu.h"
+#include "Inventory/Crafting/Widgets//RecipeMenu/Menu/Inv_RecipeMenu.h"
 #include "Inventory/Widgets/Inventory/Spatial/InventoryGrid/Inv_InventoryGrid.h"
 #include "Database/Widgets/DatabaseMenu/DatabaseMenu.h"
 
