@@ -6,6 +6,7 @@
 #include "Blueprint/UserWidget.h"
 #include "Inv_CraftingMenu.generated.h"
 
+struct FCraftingStruct;
 class UInv_PlayerInventoryComponent;
 class UInv_CraftingItemDescription;
 class UInv_InventoryGrid;
@@ -59,6 +60,9 @@ private:
 	
 	UPROPERTY()
 	UInv_InventoryGrid* InventoryGrid;	
+	
+	UPROPERTY(EditAnywhere, Category = "Crafting")
+	TArray<TInstancedStruct<FCraftingStruct>> CraftingList;	
 	
 	bool CanCraftItem;
                                       	
