@@ -29,6 +29,7 @@ public:
 	
 	UInv_SuitCustomizerMenu* GetSuitCustomizerMenu() { return SuitCustomizerMenu; }
 	UInv_ToolCustomizerMenu* GetToolCustomizerMenu() { return ToolCustomizerMenu; }
+	UDatabaseMenu* GetDatabaseMenu() { return DatabaseMenu; }
 	UImage* GetImageBackground() { return ImageBackground; }
 	
 	UFUNCTION()

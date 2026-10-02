@@ -24,6 +24,7 @@ public:
 	virtual void NativeOnMouseEnter(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent) override;
 	virtual void NativeOnMouseLeave(const FPointerEvent& InMouseEvent) override;
 	
+	UDatabankDataAsset* GetDatabankDataAsset();
 	void SetButtonName(const FText& Name);
 	void SetSpacer(int32 HierarchyLevel);
 	void SetDatabankDataAsset(UDatabankDataAsset* Asset);

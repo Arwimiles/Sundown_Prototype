@@ -4,10 +4,12 @@
 #include "CollapsableVerticalBox.h"
 
 #include "Components/VerticalBox.h"
+#include "Database/Data Asset/DatabankDataAsset.h"
 #include "Database/Widgets/DatabankDisplay/DatabankDisplay.h"
 #include "Database/Widgets/DatabankEntryButton/DatabankEntryButton.h"
 #include "Database/Widgets/DatabaseMenu/DatabaseMenu.h"
 #include "Database/Widgets/NewButton/NewButtonComeOnPlease.h"
+#include "Scanning/Component/DiscoverabilityComponent.h"
 
 
 void UCollapsableVerticalBox::NativeOnInitialized()
@@ -46,6 +48,9 @@ void UCollapsableVerticalBox::AddDatabankEntryButton(UDatabankEntryButton* Butto
 	Button->OnDatabankEntryButtonClicked.AddDynamic(this, &ThisClass::OnDatabaseEntryButtonClicked);
 	DatabankEntryButtons.Add(Button);
 	VerticalBox_Collapsable->AddChild(Button);
+	
+	UDatabankDataAsset* DataAsset = Button->GetDatabankDataAsset();
+	if (!IsValid(DataAsset)) return;
 }
 
 void UCollapsableVerticalBox::ToggleCollapse()
@@ -70,6 +75,28 @@ void UCollapsableVerticalBox::ExpandVerticalBox()
 {
 	Button_Collapse->OnExpanded();
 	VerticalBox_Collapsable->SetVisibility(ESlateVisibility::Visible);
+	
+	for (auto& Button : DatabankEntryButtons)
+	{
+		UDatabankDataAsset* DataAsset = Button->GetDatabankDataAsset();
+		if (!IsValid(DataAsset))
+		{
+			Button->SetVisibility(ESlateVisibility::Collapsed);
+			continue;
+		}
+		
+		if (DataAsset->GetIsDiscoveredByDefault() == true)
+		{
+			Button->SetVisibility(ESlateVisibility::Visible);
+			continue;
+		}
+
+		if ((DatabaseMenuReference->GetDiscoverabilityComponent()->IsDatabankEntryDiscovered(DataAsset) == true)) 
+		{
+			Button->SetVisibility(ESlateVisibility::Visible);
+		}
+	}
+	
 	bIsCollapsed = false;
 }
 
@@ -77,6 +104,12 @@ void UCollapsableVerticalBox::CollapseVerticalBox()
 {
 	Button_Collapse->OnCollapsed();
 	VerticalBox_Collapsable->SetVisibility(ESlateVisibility::Collapsed);
+	
+	for (auto& Button : DatabankEntryButtons)
+	{
+		Button->SetVisibility(ESlateVisibility::Collapsed);
+	}
+	
 	bIsCollapsed = true;
 }
 
@@ -103,3 +136,40 @@ void UCollapsableVerticalBox::UnselectButtons()
 	}
 }
 
+void UCollapsableVerticalBox::RefreshListVisibility()
+{
+	if (DoesListContainButtons() == false)
+	{
+		VerticalBox_Overall->SetVisibility(ESlateVisibility::Collapsed);
+	}
+	else
+	{
+		VerticalBox_Overall->SetVisibility(ESlateVisibility::Visible);
+	}
+	
+	for (auto& ChildVerticalBox : ChildVerticalBoxes)
+	{
+		ChildVerticalBox->RefreshListVisibility();
+	}
+}
+
+bool UCollapsableVerticalBox::DoesListContainButtons()
+{
+	for (auto& ChildVerticalBox : ChildVerticalBoxes)
+	{
+		bool bContainsButtons = ChildVerticalBox->DoesListContainButtons();
+		if (bContainsButtons == true) return true;
+	}
+	
+	for (auto& Button : DatabankEntryButtons)
+	{
+		UDatabankDataAsset* DataAsset = Button->GetDatabankDataAsset();
+		if (!IsValid(DataAsset)) continue;
+		
+		if (DataAsset->GetIsDiscoveredByDefault() == true) return true; 
+		
+		if (DatabaseMenuReference->GetDiscoverabilityComponent()->IsDatabankEntryDiscovered(DataAsset) == true) return true;
+	}
+	
+	return false;
+}

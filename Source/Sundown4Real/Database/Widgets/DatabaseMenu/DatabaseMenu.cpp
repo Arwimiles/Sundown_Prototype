@@ -9,10 +9,14 @@
 #include "Database/Widgets/CollapsableVerticalBox/CollapsableVerticalBox.h"
 #include "Database/Structs/DatabankStruct/DatabankStruct.h"
 #include "Database/Widgets/DatabankEntryButton/DatabankEntryButton.h"
+#include "Scanning/Component/DiscoverabilityComponent.h"
 
 void UDatabaseMenu::NativeOnInitialized()
 {
 	Super::NativeOnInitialized();
+	
+	DiscoverabilityComponentReference = Cast<UDiscoverabilityComponent>(GetOwningPlayer()->GetComponentByClass(UDiscoverabilityComponent::StaticClass()));
+	if (!DiscoverabilityComponentReference.IsValid()) return;
 	
 	for (auto& ExpandableList : ExpandableLists)
 	{
@@ -36,7 +40,7 @@ void UDatabaseMenu::NativeOnInitialized()
 			PopulateList(VerticalBox, List.Get());
 		}
 		
-		VerticalBox->CollapseVerticalBoxWithChildren();
+		RefreshDatabankMenu();
 	}
 }
 
@@ -46,6 +50,12 @@ void UDatabaseMenu::UnselectButtons()
 	{
 		VerticalBox->UnselectButtons();
 	}
+}
+
+UDiscoverabilityComponent* UDatabaseMenu::GetDiscoverabilityComponent() const
+{
+	if (!DiscoverabilityComponentReference.IsValid()) return nullptr;
+	return DiscoverabilityComponentReference.Get();
 }
 
 void UDatabaseMenu::PopulateList(UCollapsableVerticalBox* ParentVerticalBox, const FDatabankStruct& DatabankStruct)
@@ -68,5 +78,14 @@ void UDatabaseMenu::PopulateList(UCollapsableVerticalBox* ParentVerticalBox, con
 	for (auto& List : DatabankStruct.GetExpandableLists())
 	{
 		PopulateList(VerticalBox, List.Get());
+	}
+}
+
+void UDatabaseMenu::RefreshDatabankMenu()
+{
+	for (auto& VerticalBox : ChildVerticalBoxes)
+	{
+		VerticalBox->RefreshListVisibility();
+		VerticalBox->CollapseVerticalBoxWithChildren();
 	}
 }

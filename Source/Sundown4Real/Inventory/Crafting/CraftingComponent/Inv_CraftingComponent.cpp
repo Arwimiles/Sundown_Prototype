@@ -3,7 +3,7 @@
 
 #include "Inv_CraftingComponent.h"
 
-#include "Interaction/Component/Inv_InteractorComponent.h"
+#include "Interaction/Component/InteractorComponent.h"
 #include "Player/PlayerController/SunsuitController.h"
 
 
@@ -37,7 +37,7 @@ void UInv_CraftingComponent::TickComponent(float DeltaTime, ELevelTick TickType,
 	// ...
 }
 
-void UInv_CraftingComponent::Interact(UInv_InteractorComponent* InteractInstigator)
+void UInv_CraftingComponent::Interact(UInteractorComponent* InteractInstigator)
 {
 	ASunsuitController* PlayerController = CastChecked<ASunsuitController>(InteractInstigator->GetPlayerController());
 	if (IsValid(PlayerController))

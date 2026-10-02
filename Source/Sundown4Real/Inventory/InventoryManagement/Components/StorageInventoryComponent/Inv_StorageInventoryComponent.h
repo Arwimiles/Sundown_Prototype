@@ -34,7 +34,7 @@ private:
 	virtual void OpenInventoryMenu() override;
 	virtual void CloseInventoryMenu() override;
 	
-	virtual void Interact(UInv_InteractorComponent* InteractInstigator) override;
+	virtual void Interact(UInteractorComponent* InteractInstigator) override;
 	
 	TWeakObjectPtr<APlayerController> PlayerController;
 	

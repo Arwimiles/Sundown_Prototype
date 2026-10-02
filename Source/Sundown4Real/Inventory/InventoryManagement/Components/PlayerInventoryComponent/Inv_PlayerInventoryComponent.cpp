@@ -5,7 +5,7 @@
 
 #include "Blueprint/UserWidget.h"
 #include "Components/Image.h"
-#include "Interaction/Component/Inv_InteractorComponent.h"
+#include "Interaction/Component/InteractorComponent.h"
 #include "Inventory/InventoryManagement/Utils/Inv_InventoryStatics.h"
 #include "Inventory/Items/InventoryItem/Inv_InventoryItem.h"
 #include "Inventory/Items/DataAssets/ItemDataAsset/Inv_ItemDataAsset.h"
@@ -387,13 +387,13 @@ void UInv_PlayerInventoryComponent::BroadcastSlotClickedDelegates(UInv_Inventory
 
 void UInv_PlayerInventoryComponent::EnableInteraction() const
 {
-	UInv_InteractorComponent* InteractorComponent = UInv_InventoryStatics::GetInteractorComponent(GetOwningPlayer());
+	UInteractorComponent* InteractorComponent = UInv_InventoryStatics::GetInteractorComponent(GetOwningPlayer());
 	InteractorComponent->SetIsEnabled(true);
 }
 
 void UInv_PlayerInventoryComponent::DisableInteraction() const
 {
-	UInv_InteractorComponent* InteractorComponent = UInv_InventoryStatics::GetInteractorComponent(GetOwningPlayer());
+	UInteractorComponent* InteractorComponent = UInv_InventoryStatics::GetInteractorComponent(GetOwningPlayer());
 	InteractorComponent->SetIsEnabled(false);
 }
 

@@ -2,10 +2,8 @@
 
 #pragma once
 
-#include <map>
 
 #include "CoreMinimal.h"
-#include "GameplayTagContainer.h"
 #include "Engine/DataAsset.h"
 #include "Inventory/Items/Manifest/Inv_ItemManifest.h"
 #include "Runtime/Core/Internal/IO/IoContainerMeta.h"

@@ -7,6 +7,8 @@
 #include "DatabaseMenu.generated.h"
 
 
+class UDiscoverabilityComponent;
+class UDatabankDataAsset;
 class UDatabankDisplay;
 class UDatabankEntryButton;
 class UScrollBox;
@@ -22,11 +24,15 @@ public:
 	
 	virtual void NativeOnInitialized() override;
 	void UnselectButtons();
+	void RefreshDatabankMenu();
 	UDatabankDisplay* GetDatabankDisplay() { return DatabankDisplay; }
+	UDiscoverabilityComponent* GetDiscoverabilityComponent() const;
 	
 private:
 	
 	void PopulateList(UCollapsableVerticalBox* ParentVerticalBox, const FDatabankStruct& DatabankStruct);
+	
+	TWeakObjectPtr<UDiscoverabilityComponent> DiscoverabilityComponentReference;
 	
 	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UScrollBox> ScrollBox_Parent;

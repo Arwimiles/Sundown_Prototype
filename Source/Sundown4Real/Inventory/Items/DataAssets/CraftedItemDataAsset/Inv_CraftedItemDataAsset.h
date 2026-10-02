@@ -20,16 +20,13 @@ public:
 	TMap<UInv_ItemDataAsset*, int32> GetRecipe() const { return Recipe; }
 
 	UFUNCTION(BlueprintCallable, BlueprintPure)
-	bool GetIsRecipeFound() const { return bRecipeFound; }
+	uint8 GetCraftingLevel() const { return CraftingLevel; }
 	
-	UFUNCTION(BlueprintCallable)
-	void SetRecipeFound(const bool bIsRecipeFound) { bRecipeFound = bIsRecipeFound; }
-
 private:
 	
 	UPROPERTY(EditAnywhere, Category = "Crafting")
 	TMap<UInv_ItemDataAsset*, int32> Recipe;
 	
 	UPROPERTY(EditAnywhere, Category = "Crafting")
-	bool bRecipeFound {true};
+	uint8 CraftingLevel {0};
 };

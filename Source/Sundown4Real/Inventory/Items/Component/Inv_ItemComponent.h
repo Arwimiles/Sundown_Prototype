@@ -57,7 +57,7 @@ private:
 	UPROPERTY(Replicated, EditInstanceOnly, Category = "Inventory")
 	FInv_ItemManifest ItemManifest;
 	
-	virtual void Interact(UInv_InteractorComponent* InteractInstigator) override;
+	virtual void Interact(UInteractorComponent* InteractInstigator) override;
 
 	virtual FString PickUpMessage() override {return PickupMessage;}
 	

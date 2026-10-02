@@ -7,7 +7,7 @@
 #include "Components/CanvasPanelSlot.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
-#include "Interaction/Component/Inv_InteractorComponent.h"
+#include "Interaction/Component/InteractorComponent.h"
 #include "Inventory/InventoryManagement/Utils/Inv_InventoryStatics.h"
 #include "Net/UnrealNetwork.h"
 #include "Inventory/Items/Component/Inv_ItemComponent.h"

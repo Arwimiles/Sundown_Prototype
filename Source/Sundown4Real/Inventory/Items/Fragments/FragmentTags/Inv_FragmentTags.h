@@ -14,7 +14,8 @@ namespace FragmentTags
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(ItemNameFragment)
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(FlavorTextFragment)
 
-	
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(DatabankFragment)
+
 	namespace StatMod
 	{
 		UE_DECLARE_GAMEPLAY_TAG_EXTERN(StatMod_1)

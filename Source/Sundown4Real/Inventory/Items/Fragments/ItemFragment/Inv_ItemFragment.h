@@ -8,6 +8,7 @@
 
 #include "Inv_ItemFragment.generated.h"
 
+class UDatabankDataAsset;
 class UInv_StatsComponent;
 class AInv_ToolActor;
 class AInv_EquipActor;
@@ -261,5 +262,19 @@ private:
 	FName SocketAttachPoint{NAME_None};
 	
 	TWeakObjectPtr<AInv_ToolActor> EquippedToolActor = nullptr;
+};
+
+USTRUCT(BlueprintType)
+struct FInv_DatabankFragment : public FInv_ItemFragment
+{
+	GENERATED_BODY()
+	
+	UDatabankDataAsset* GetDatabankAsset() const { return DatabankDataAsset; }
+
+private:
+	
+	UPROPERTY(EditAnywhere, Category = "Inventory")
+	UDatabankDataAsset* DatabankDataAsset = nullptr;
+	
 };
 

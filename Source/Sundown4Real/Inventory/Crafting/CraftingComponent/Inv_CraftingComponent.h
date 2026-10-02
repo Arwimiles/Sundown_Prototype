@@ -30,6 +30,6 @@ public:
 	
 private:
 	virtual FString PickUpMessage() override { return PickupMessage; }
-	virtual void Interact(UInv_InteractorComponent* InteractInstigator) override;
+	virtual void Interact(UInteractorComponent* InteractInstigator) override;
 	
 };

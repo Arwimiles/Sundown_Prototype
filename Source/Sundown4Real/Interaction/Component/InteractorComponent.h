@@ -11,22 +11,21 @@
 #include "InputActionValue.h"
 #include "Interaction/InteractionInterface/InteractionInterface.h"
 
-#include "Inv_InteractorComponent.generated.h"
+#include "InteractorComponent.generated.h"
 
 class AHUD;
 class APlayerController;
-class UInv_InteractableComponent;
 class UInputAction;
 class UUserWidget;
 
 UCLASS( ClassGroup = (Custom), Blueprintable, meta = (BlueprintSpawnableComponent))
-class SUNDOWN4REAL_API UInv_InteractorComponent : public UActorComponent, public IInteractionInterface
+class SUNDOWN4REAL_API UInteractorComponent : public UActorComponent, public IInteractionInterface
 {
 	GENERATED_BODY()
 
 public:	
 
-	UInv_InteractorComponent();
+	UInteractorComponent();
 	
 	void SetIsEnabled(const bool State);
 
@@ -46,10 +45,6 @@ private:
 	UPROPERTY(Transient, VisibleInstanceOnly, Category = "Interaction")
 	AActor* FocusedInteractableActor;
 
-	/** Turn on logs and lasers. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Interaction", meta = (AllowPrivateAccess = "true"))
-	bool bDebugMode;
-
 	/* The associated player controller. */
 	UPROPERTY(Transient, VisibleInstanceOnly, Category = "Interaction")
 	APlayerController* PlayerController;
@@ -66,23 +61,9 @@ public:
 
 protected:
 	
-	UPROPERTY(EditAnywhere, Category = "Interaction|Input")
-	class UInputMappingContext* InputMapping;
-	
-	UPROPERTY(EditAnywhere, Category = "Interaction|Input")
-	class UInputAction* InteractAction;
-	
 	void Init();
 
 public:
-
-	/**
-	* Should be called only by an Interactor Component once during initiation.
-	* Creates a UUserWidget to display cosmetically to the player when an interaction can occur.
-	* @return UUserWidget* : The interaction widget that was created. Will also be assigned to InteractionUIInstance. Returns nullptr on fail.
-	*/
-	UFUNCTION(BlueprintCallable, BlueprintCosmetic, Category = "Interaction")
-	UUserWidget* MakeUIWidget(TSubclassOf<UUserWidget> Template, UUserWidget* Instance, FName UIName);
 
 	/**
 	* Raycast method. Scans for an interactable component on a hit object and returns the currently looked at object.
@@ -113,7 +94,7 @@ public:
 	* @param Instigator : Should always be "this", or "self". Lets the interactable know who or what is interacting with it.
 	*/
 	UFUNCTION(BlueprintCallable, Category = "Interaction")
-	void Interact(UInv_InteractorComponent* Instigator);
+	void Interact(UInteractorComponent* Instigator);
 
 	/**
 	* Comparison method. Returns true if the new interactable component is the same as the currently focused interactable in the cache.

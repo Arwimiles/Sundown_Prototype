@@ -3,7 +3,7 @@
 
 #include "Inv_StorageInventoryComponent.h"
 
-#include "Interaction/Component/Inv_InteractorComponent.h"
+#include "Interaction/Component/InteractorComponent.h"
 #include "Inventory/InventoryManagement/Components/PlayerInventoryComponent/Inv_PlayerInventoryComponent.h"
 #include "Inventory/InventoryManagement/Utils/Inv_InventoryStatics.h"
 #include "Inventory/Widgets/Inventory/SlottedItems/Inv_SlottedItem.h"
@@ -45,7 +45,7 @@ void UInv_StorageInventoryComponent::AddStarterItems()
 	}
 }
 
-void UInv_StorageInventoryComponent::Interact(UInv_InteractorComponent* InteractInstigator)
+void UInv_StorageInventoryComponent::Interact(UInteractorComponent* InteractInstigator)
 {
 	PlayerController = InteractInstigator->GetPlayerController();
 	FriendInventoryComponent = UInv_InventoryStatics::GetPlayerInventoryComponent(PlayerController.Get());

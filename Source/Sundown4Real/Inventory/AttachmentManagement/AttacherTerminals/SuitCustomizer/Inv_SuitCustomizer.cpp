@@ -3,7 +3,7 @@
 
 #include "Inv_SuitCustomizer.h"
 
-#include "Interaction/Component/Inv_InteractorComponent.h"
+#include "Interaction/Component/InteractorComponent.h"
 #include "Inventory/InventoryManagement/Components/PlayerInventoryComponent/Inv_PlayerInventoryComponent.h"
 #include "Inventory/InventoryManagement/Utils/Inv_InventoryStatics.h"
 
@@ -22,7 +22,7 @@ void AInv_SuitCustomizer::BeginPlay()
 	
 }
 
-void AInv_SuitCustomizer::Interact(UInv_InteractorComponent* InteractInstigator)
+void AInv_SuitCustomizer::Interact(UInteractorComponent* InteractInstigator)
 {
 	APlayerController* PlayerController = InteractInstigator->GetPlayerController();
 	UInv_PlayerInventoryComponent* InventoryComponent = UInv_InventoryStatics::GetPlayerInventoryComponent(PlayerController);

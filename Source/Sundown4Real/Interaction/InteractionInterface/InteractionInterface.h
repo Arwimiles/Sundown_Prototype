@@ -8,8 +8,7 @@
 
 #include "InteractionInterface.generated.h"
 
-class UInv_InteractableComponent;
-class UInv_InteractorComponent;
+class UInteractorComponent;
 
 UINTERFACE(MinimalAPI)
 class UInteractionInterface : public UInterface
@@ -34,7 +33,7 @@ public:
 	* Interaction method. Should be called only by an Interactor Component when the input action is pressed, once.
 	* @param InteractInstigator : The interactor component that is interacting with this object.
 	*/
-	virtual void Interact(UInv_InteractorComponent* InteractInstigator) = 0;
+	virtual void Interact(UInteractorComponent* InteractInstigator) = 0;
 	
 	virtual FString PickUpMessage();
 	

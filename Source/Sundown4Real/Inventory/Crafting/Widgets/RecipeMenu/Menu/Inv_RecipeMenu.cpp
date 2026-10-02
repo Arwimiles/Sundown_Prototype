@@ -13,7 +13,7 @@
 #include "Inventory/Items/DataAssets/CraftedItemDataAsset/Inv_CraftedItemDataAsset.h"
 #include "Inventory/Items/Fragments/FragmentTags/Inv_FragmentTags.h"
 #include "Inventory/Items/Fragments/ItemFragment/Inv_ItemFragment.h"
-#include "Inventory/Widgets/Inventory/Spatial/SpatialInventory/Inv_SpatialInventory.h"
+#include "Inventory/Widgets/Inventory/Spatial/PlayerSpatialInventory/Inv_PlayerMenu.h"
 
 void UInv_RecipeMenu::NativeOnInitialized()
 {

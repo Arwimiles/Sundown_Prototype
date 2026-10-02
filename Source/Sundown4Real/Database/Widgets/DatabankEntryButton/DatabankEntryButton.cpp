@@ -61,3 +61,9 @@ void UDatabankEntryButton::NativeOnMouseLeave(const FPointerEvent& InMouseEvent)
 		Image_Background->SetBrushFromTexture(Background_Unselected);
 	}
 }
+
+UDatabankDataAsset* UDatabankEntryButton::GetDatabankDataAsset()
+{
+	if (!DatabankDataAsset.IsValid()) return nullptr;
+	return DatabankDataAsset.Get();
+}

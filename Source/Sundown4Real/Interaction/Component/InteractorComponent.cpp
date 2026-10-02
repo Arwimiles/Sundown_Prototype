@@ -1,6 +1,6 @@
 ﻿// ©2023 JDSherbert. All Rights Reserved.
 
-#include "Inv_InteractorComponent.h"
+#include "InteractorComponent.h"
 
 #include <Runtime/Engine/Classes/Components/InputComponent.h>
 #include <Runtime/Engine/Classes/GameFramework/Character.h>
@@ -9,9 +9,7 @@
 
 #include "EnhancedInput/Public/EnhancedInputComponent.h"
 #include "EnhancedInput/Public/EnhancedInputSubsystems.h"
-#include "InputMappingContext.h"
 #include "Interaction/InteractionInterface/InteractionInterface.h"
-#include "Inventory/Items/Component/Inv_ItemComponent.h"
 #include "Player/PlayerController/SunsuitController.h"
 #include "UI/HUDWidget/HUDWidget.h"
 
@@ -27,19 +25,17 @@ namespace InteractorComponentDefs
 
 /* ---------------------------- Method Definitions ------------------------------- */
 
-UInv_InteractorComponent::UInv_InteractorComponent()
+UInteractorComponent::UInteractorComponent()
 	: MaxInteractionRange(InteractorComponentDefs::DefaultMaxInteractionRange)
 	, bHasNewFocus(false)
 	, FocusedInteractableActor(nullptr)
-	, bDebugMode(false)
 	, PlayerController(nullptr)
-	, InteractAction(nullptr)
 {
 	PrimaryComponentTick.bCanEverTick = true;
 	SetIsReplicatedByDefault(true);
 }
 
-void UInv_InteractorComponent::SetIsEnabled(const bool State)
+void UInteractorComponent::SetIsEnabled(const bool State)
 {
 	bIsEnabled = State;
 	if (bIsEnabled == false)
@@ -50,7 +46,7 @@ void UInv_InteractorComponent::SetIsEnabled(const bool State)
 
 /* ------------------------------------------------------------------------------- */
 
-void UInv_InteractorComponent::BeginPlay()
+void UInteractorComponent::BeginPlay()
 {
 	Super::BeginPlay();
 	Init();
@@ -58,7 +54,7 @@ void UInv_InteractorComponent::BeginPlay()
 
 /* ------------------------------------------------------------------------------- */
 
-void UInv_InteractorComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
+void UInteractorComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
 {
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
 
@@ -69,39 +65,14 @@ void UInv_InteractorComponent::TickComponent(float DeltaTime, ELevelTick TickTyp
 
 /* ------------------------------------------------------------------------------- */
 
-void UInv_InteractorComponent::Init()
+void UInteractorComponent::Init()
 {
 	PlayerController = GetPlayerController();
 }
 
-
 /* ------------------------------------------------------------------------------- */
 
-UUserWidget* UInv_InteractorComponent::MakeUIWidget(TSubclassOf<UUserWidget> Template, UUserWidget* Instance, FName UIName)
-{
-	// Create UI instance widget and apply to PlayerController
-	if (Instance == nullptr && Template != nullptr) 
-	{
-		Instance = CreateWidget<UUserWidget>
-		(
-			GetPlayerController(),
-			Template,
-			UIName
-		);
-	}
-
-	// Shove it into the viewport and collapse it to make it invisible
-	if (Instance != nullptr)
-	{
-		Instance->AddToViewport(0);
-		Instance->SetVisibility(ESlateVisibility::Collapsed);
-	}
-	return Instance;
-}
-
-/* ------------------------------------------------------------------------------- */
-
-AActor* UInv_InteractorComponent::RaycastForInteractable()
+AActor* UInteractorComponent::RaycastForInteractable()
 {
 	if (AController* Controller = GetPlayerController())
 	{
@@ -148,7 +119,7 @@ AActor* UInv_InteractorComponent::RaycastForInteractable()
 
 /* ------------------------------------------------------------------------------- */
 
-AActor* UInv_InteractorComponent::AssignFocusedInteractable(AActor* NewActor)
+AActor* UInteractorComponent::AssignFocusedInteractable(AActor* NewActor)
 {
 	if (!CompareInteractable(NewActor))
 	{
@@ -187,7 +158,7 @@ AActor* UInv_InteractorComponent::AssignFocusedInteractable(AActor* NewActor)
 
 /* ------------------------------------------------------------------------------- */
 
-void UInv_InteractorComponent::UnassignFocusedInteractable()
+void UInteractorComponent::UnassignFocusedInteractable()
 {
 	if (FocusedInteractableActor != nullptr)
 	{
@@ -206,7 +177,7 @@ void UInv_InteractorComponent::UnassignFocusedInteractable()
 
 /* ------------------------------------------------------------------------------- */
 
-void UInv_InteractorComponent::Interact(UInv_InteractorComponent* Instigator)
+void UInteractorComponent::Interact(UInteractorComponent* Instigator)
 {
 	if (bIsEnabled == false) return;
 	
@@ -228,7 +199,7 @@ void UInv_InteractorComponent::Interact(UInv_InteractorComponent* Instigator)
 
 /* ------------------------------------------------------------------------------- */
 
-APlayerController* UInv_InteractorComponent::GetPlayerController() const
+APlayerController* UInteractorComponent::GetPlayerController() const
 {
 	APlayerController* Controller = CastChecked<APlayerController>(GetOwner());
 	if (IsValid(Controller))
@@ -240,7 +211,7 @@ APlayerController* UInv_InteractorComponent::GetPlayerController() const
 
 /* ------------------------------------------------------------------------------- */
 
-UActorComponent* UInv_InteractorComponent::GetInteractableComponent() const
+UActorComponent* UInteractorComponent::GetInteractableComponent() const
 {
 	TSet<UActorComponent*> Components = FocusedInteractableActor->GetComponents();
 	for (auto Component : Components)

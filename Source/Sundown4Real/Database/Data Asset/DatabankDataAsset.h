@@ -16,7 +16,7 @@ class SUNDOWN4REAL_API UDatabankDataAsset : public UDataAsset
 	
 public:
 	
-	bool GetIsDiscovered() const { return bIsDiscovered; }
+	bool GetIsDiscoveredByDefault() const { return bIsDiscoveredByDefault; }
 	FText GetEntryName() const { return Name; }
 	FText GetDescription() const { return Description; }
 	UTexture2D* GetImage() const { return Image; }
@@ -24,7 +24,7 @@ public:
 private:
 	
 	UPROPERTY(EditAnywhere, Category = "Inventory")
-	bool bIsDiscovered;
+	bool bIsDiscoveredByDefault;
 	
 	UPROPERTY(EditAnywhere, Category = "Inventory")
 	FText Name;

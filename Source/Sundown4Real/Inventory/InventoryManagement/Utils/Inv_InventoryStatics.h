@@ -7,7 +7,8 @@
 #include "Inventory/Widgets/Utils/Inv_WidgetUtils.h"
 #include "Inv_InventoryStatics.generated.h"
 
-class UInv_InteractorComponent;
+class UInv_PlayerMenu;
+class UInteractorComponent;
 class UInv_PlayerInventoryComponent;
 class UInv_SpatialInventory;
 class UInv_HoverItem;
@@ -24,12 +25,12 @@ public:
 	static UInv_PlayerInventoryComponent* GetPlayerInventoryComponent(const APlayerController* PlayerController);
 	
 	UFUNCTION(BlueprintCallable, Category = "Inventory")
-	static UInv_InteractorComponent* GetInteractorComponent(const APlayerController* PlayerController);
+	static UInteractorComponent* GetInteractorComponent(const APlayerController* PlayerController);
 	
 	template<typename T, typename FuncT>
 	static void ForEach2D(TArray<T>& Array, int32 Index, const FIntPoint& Range2D, int32 GridColumns, const FuncT& Function);
 	
-	static UInv_SpatialInventory* GetInventoryWidget(APlayerController* PC);
+	static UInv_PlayerMenu* GetInventoryWidget(APlayerController* PC);
 };
 
 template<typename T, typename FuncT>

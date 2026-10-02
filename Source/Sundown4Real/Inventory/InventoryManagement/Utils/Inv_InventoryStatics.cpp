@@ -4,8 +4,9 @@
 #include "Inventory/InventoryManagement/Utils/Inv_InventoryStatics.h"
 
 #include "GameFramework/PlayerController.h"
-#include "Interaction/Component/Inv_InteractorComponent.h"
+#include "Interaction/Component/InteractorComponent.h"
 #include "Inventory/InventoryManagement/Components/PlayerInventoryComponent/Inv_PlayerInventoryComponent.h"
+#include "Inventory/Widgets/Inventory/Spatial/PlayerSpatialInventory/Inv_PlayerMenu.h"
 
 UInv_PlayerInventoryComponent* UInv_InventoryStatics::GetPlayerInventoryComponent(const APlayerController* PlayerController)
 {
@@ -15,18 +16,21 @@ UInv_PlayerInventoryComponent* UInv_InventoryStatics::GetPlayerInventoryComponen
 	return InventoryComponent;
 }
 
-UInv_InteractorComponent* UInv_InventoryStatics::GetInteractorComponent(const APlayerController* PlayerController)
+UInteractorComponent* UInv_InventoryStatics::GetInteractorComponent(const APlayerController* PlayerController)
 {
 	if (!IsValid(PlayerController)) return nullptr;
 	
-	UInv_InteractorComponent* InteractorComponent = PlayerController->FindComponentByClass<UInv_InteractorComponent>();
+	UInteractorComponent* InteractorComponent = PlayerController->FindComponentByClass<UInteractorComponent>();
 	return InteractorComponent;
 }
 
-UInv_SpatialInventory* UInv_InventoryStatics::GetInventoryWidget(APlayerController* PC)
+UInv_PlayerMenu* UInv_InventoryStatics::GetInventoryWidget(APlayerController* PC)
 {
-	UInv_InventoryComponent* IC = GetPlayerInventoryComponent(PC);
+	UInv_PlayerInventoryComponent* IC = GetPlayerInventoryComponent(PC);
 	if (!IsValid(IC)) return nullptr;
 	
-	return IC->GetInventoryMenu();
+	UInv_PlayerMenu* PlayerMenu = Cast<UInv_PlayerMenu>(IC->GetInventoryMenu());
+	if (!IsValid(PlayerMenu)) return nullptr;
+	
+	return PlayerMenu;
 }

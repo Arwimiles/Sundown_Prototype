@@ -8,11 +8,12 @@ namespace FragmentTags
 	UE_DEFINE_GAMEPLAY_TAG(EquipmentFragment, "FragmentTags.EquipmentFragment")
 	UE_DEFINE_GAMEPLAY_TAG(ToolFragment, "FragmentTags.ToolFragment")
 
-
 	
 	UE_DEFINE_GAMEPLAY_TAG(ItemNameFragment, "FragmentTags.ItemNameFragment")
 	UE_DEFINE_GAMEPLAY_TAG(FlavorTextFragment, "FragmentTags.FlavorTextFragment")
-
+	
+	UE_DEFINE_GAMEPLAY_TAG(DatabankFragment, "FragmentTags.DatabankFragment")
+	
 	namespace StatMod
 	{
 		UE_DEFINE_GAMEPLAY_TAG(StatMod_1, "FragmentTags.StatMod.1")

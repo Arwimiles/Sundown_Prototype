@@ -38,6 +38,9 @@ public:
 	void ExpandVerticalBox();
 	void CollapseVerticalBox();
 	void CollapseVerticalBoxWithChildren();
+	
+	void RefreshListVisibility();
+	bool DoesListContainButtons();
 
 private:
 	

@@ -3,7 +3,7 @@
 
 #include "Inv_ItemComponent.h"
 
-#include "Interaction/Component/Inv_InteractorComponent.h"
+#include "Interaction/Component/InteractorComponent.h"
 #include "Inventory/InventoryManagement/Components/InventoryComponent/Inv_InventoryComponent.h"
 #include "Inventory/Items/Fragments/FragmentTags/Inv_FragmentTags.h"
 #include "Inventory/Items/Fragments/ItemFragment/Inv_ItemFragment.h"
@@ -47,7 +47,7 @@ void UInv_ItemComponent::PickedUp()
 	GetOwner()->Destroy();
 }
 
-void UInv_ItemComponent::Interact(UInv_InteractorComponent* InteractInstigator)
+void UInv_ItemComponent::Interact(UInteractorComponent* InteractInstigator)
 {
 	UInv_InventoryComponent* InvComp = InteractInstigator->GetOwner()->FindComponentByClass<UInv_InventoryComponent>();
 	if (!IsValid(InvComp)) return;

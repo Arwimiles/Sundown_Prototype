@@ -22,7 +22,7 @@ protected:
 
 private:
 	
-	virtual void Interact(UInv_InteractorComponent* InteractInstigator) override;
+	virtual void Interact(UInteractorComponent* InteractInstigator) override;
 	virtual FString PickUpMessage() override { return PickupMessage; }
 	
 	UPROPERTY(EditAnywhere, Category = "Inventory")
