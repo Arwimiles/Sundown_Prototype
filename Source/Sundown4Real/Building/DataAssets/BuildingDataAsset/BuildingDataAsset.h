@@ -22,13 +22,13 @@ public:
 
 private:
 	
-	UPROPERTY(EditAnywhere, Category = "Inventory")
+	UPROPERTY(EditAnywhere, Category = "Building")
 	TMap<UInv_ItemDataAsset*, int32> Recipe;
 	
-	UPROPERTY(EditAnywhere, Category = "Inventory")
+	UPROPERTY(EditAnywhere, Category = "Building")
 	bool bIsDiscoveredByDefault {true};
 	
-	UPROPERTY(EditAnywhere, Category = "Inventory")
+	UPROPERTY(EditAnywhere, Category = "Building")
 	FInv_ItemManifest ItemManifest;
 	
 };

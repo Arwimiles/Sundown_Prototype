@@ -81,28 +81,25 @@ void UDiscoverabilityComponent::DiscoverBuildingRecipe(UBuildingDataAsset* Build
 {
 	BuildingCatalogue.Emplace(BuildingDataAsset, true);
 
+	
+	// If this building has a databank asset, discover it too
 	const FInv_DatabankFragment* DatabankFragment = BuildingDataAsset->GetItemManifest().GetFragmentOfTypeWithTag<FInv_DatabankFragment>(FragmentTags::DatabankFragment);
 	if (DatabankFragment == nullptr) return;
 	
 	DiscoverDatabankEntry(DatabankFragment->GetDatabankAsset());
 }
 
+
 bool UDiscoverabilityComponent::IsDatabankEntryDiscovered(const UDatabankDataAsset* DatabankDataAsset)
 {
 	if (DatabankCatalogue.IsEmpty()) return false;
-	if (DatabankCatalogue.Contains(DatabankDataAsset))
-	{
-		return DatabankCatalogue[DatabankDataAsset];
-	}
-	else
-	{
-		return false;
-	}
-	
+	if (DatabankCatalogue.Contains(DatabankDataAsset)) return DatabankCatalogue[DatabankDataAsset];
+	return false;
 }
 
 bool UDiscoverabilityComponent::IsBuildingRecipeDiscovered(const UBuildingDataAsset* BuildingDataAsset)
 {
 	if (BuildingCatalogue.IsEmpty()) return false;
-	return BuildingCatalogue[BuildingDataAsset];
+	if (BuildingCatalogue.Contains(BuildingDataAsset)) return BuildingCatalogue[BuildingDataAsset];
+	return false;
 }
