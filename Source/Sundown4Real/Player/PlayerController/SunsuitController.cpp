@@ -8,6 +8,7 @@
 #include "Components/CanvasPanel.h"
 #include "Engine/Engine.h"
 #include "Engine/GameViewportClient.h"
+#include "GameFramework/Character.h"
 #include "Inventory/InventoryManagement/Components/PlayerInventoryComponent/Inv_PlayerInventoryComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "Inventory/AttachmentManagement/Components/ToolComponent/Inv_ToolComponent.h"
@@ -148,4 +149,67 @@ UUserWidget* ASunsuitController::GetVisibleCursorWidget()
 		VisibleCursorWidget = CreateWidget<UUserWidget>(this, VisibleCursorWidgetClass);
 	}
 	return VisibleCursorWidget;
+}
+
+void ASunsuitController::PossessPlayer()
+{
+	if (!PlayerPawn.IsValid()) return;
+	Possess(PlayerPawn.Get());
+
+	SetReceivingPlayerInput(true);
+	SetReceivingShipInput(false);
+}
+
+void ASunsuitController::PossessPlayer(APawn* PPawn)
+{
+	Possess(PPawn);
+	
+	SetReceivingPlayerInput(true);
+	SetReceivingShipInput(false);
+}
+
+void ASunsuitController::PossessShip(APawn* Ship)
+{
+	Possess(Ship);
+	
+	SetReceivingPlayerInput(false);
+	SetReceivingShipInput(true);
+}
+
+void ASunsuitController::SetReceivingPlayerInput(bool bReceivingPlayerInput)
+{
+	UEnhancedInputLocalPlayerSubsystem* Subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(GetLocalPlayer());
+	if (IsValid(Subsystem))
+	{
+		for (UInputMappingContext* CurrentContext : DefaultIMCs)
+		{
+			if (bReceivingPlayerInput)
+			{
+				Subsystem->AddMappingContext(CurrentContext, 0);
+			}
+			else
+			{
+				Subsystem->RemoveMappingContext(CurrentContext);
+			}
+		}
+	}
+}
+
+void ASunsuitController::SetReceivingShipInput(bool bReceivingShipInput)
+{
+	UEnhancedInputLocalPlayerSubsystem* Subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(GetLocalPlayer());
+	if (IsValid(Subsystem))
+	{
+		for (UInputMappingContext* CurrentContext : ShipIMCs)
+		{
+			if (bReceivingShipInput)
+			{
+				Subsystem->AddMappingContext(CurrentContext, 0);
+			}
+			else
+			{
+				Subsystem->RemoveMappingContext(CurrentContext);
+			}
+		}
+	}
 }

@@ -20,6 +20,7 @@ class SUNDOWN4REAL_API ASunsuitController : public APlayerController
 {
 	GENERATED_BODY()
 public:
+	
 	ASunsuitController();
 	virtual void Tick(float DeltaSeconds) override;
 	
@@ -45,12 +46,20 @@ public:
 	
 	void ActivateUI();
 	void DeactivateUI();
+	
+	void PossessPlayer();
+	void PossessPlayer(APawn* Player);
+	void PossessShip(APawn* Ship);
 
 protected:
+	
 	virtual void BeginPlay() override;
 	virtual void SetupInputComponent() override;
 
 private:
+	
+	void SetReceivingPlayerInput(bool bReceivingPlayerInput);
+	void SetReceivingShipInput(bool bReceivingShipInput);
 	void CreateHUDWidget();
 	
 	UUserWidget* GetVisibleCursorWidget();
@@ -59,8 +68,13 @@ private:
 	
 	TWeakObjectPtr<UInv_ToolComponent> ToolComponent;
 	
+	TWeakObjectPtr<ACharacter> PlayerPawn;
+	
 	UPROPERTY(EditDefaultsOnly, Category = "Inventory")
 	TArray<TObjectPtr<UInputMappingContext>> DefaultIMCs;
+	
+	UPROPERTY(EditDefaultsOnly, Category = "Inventory")
+	TArray<TObjectPtr<UInputMappingContext>> ShipIMCs;
 	
 	UPROPERTY(EditDefaultsOnly, Category = "Inventory")
 	TObjectPtr<UInputAction> PrimaryInteractAction;
