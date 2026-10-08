@@ -3,7 +3,7 @@
 
 #include "BlueprintPickup.h"
 
-#include "Building/DataAsset/BuildingDataAsset.h"
+#include "Building/DataAssets/BuildingDataAsset/BuildingDataAsset.h"
 #include "Interaction/Component/InteractorComponent.h"
 #include "Inventory/Items/Fragments/FragmentTags/Inv_FragmentTags.h"
 #include "Inventory/Items/Fragments/ItemFragment/Inv_ItemFragment.h"

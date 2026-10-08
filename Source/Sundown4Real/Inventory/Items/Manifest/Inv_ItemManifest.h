@@ -55,7 +55,7 @@ private:
 	UPROPERTY(EditAnywhere, Category = "Inventory", meta = (ExcludeBaseStruct))
 	TArray<TInstancedStruct<FInv_ItemFragment>> Fragments;
 	
-	UPROPERTY(EditAnywhere, Category = "Inventory", meta = (Categories="GameItems"))
+	UPROPERTY(EditAnywhere, Category = "Inventory")
 	FGameplayTag ItemType;
 	
 	UPROPERTY(EditAnywhere, Category = "Inventory")

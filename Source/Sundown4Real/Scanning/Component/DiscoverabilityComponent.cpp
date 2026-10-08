@@ -4,7 +4,7 @@
 #include "DiscoverabilityComponent.h"
 
 #include "AssetRegistry/AssetRegistryModule.h"
-#include "Building/DataAsset/BuildingDataAsset.h"
+#include "Building/DataAssets/BuildingDataAsset/BuildingDataAsset.h"
 #include "Database/Data Asset/DatabankDataAsset.h"
 #include "Database/Widgets/DatabaseMenu/DatabaseMenu.h"
 #include "Inventory/InventoryManagement/Utils/Inv_InventoryStatics.h"
