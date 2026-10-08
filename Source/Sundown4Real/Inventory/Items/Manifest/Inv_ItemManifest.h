@@ -27,6 +27,7 @@ struct SUNDOWN4REAL_API FInv_ItemManifest
 	TArray<TInstancedStruct<FInv_ItemFragment>>&  GetFragmentsMutable() { return Fragments; }
 	UInv_InventoryItem* Manifest(UObject*  NewOuter);
 	FGameplayTag GetItemType() const { return ItemType; }
+	TSubclassOf<AActor> GetActorClass() const { return PickupActorClass; }
 	void AssimilateInventoryFragments(UInv_CompositeBase* Composite) const;
 	
 	template<typename T> requires std::derived_from<T, FInv_ItemFragment>
@@ -49,7 +50,7 @@ struct SUNDOWN4REAL_API FInv_ItemManifest
 	template<typename FragmentType> requires std::derived_from<FragmentType, FInv_ItemFragment>
 	FragmentType* CreateItemFragment();
 	
-	
+
 private:
 	
 	UPROPERTY(EditAnywhere, Category = "Inventory", meta = (ExcludeBaseStruct))
