@@ -30,16 +30,18 @@ void USkyportCreatorMenu::InitializeDockingList()
 	
 	FAssetRegistryModule::GetRegistry().GetAssets(Filter, SliceDatas);
 	
-	for (int i = 0; i < SliceDatas.Num(); i++)
+	int Index = 0;
+	
+	for (auto& SliceData : SliceDatas)
 	{
-		USliceDataAsset* SliceDataAsset = Cast<USliceDataAsset>(SliceDatas[i].GetAsset());
+		USliceDataAsset* SliceDataAsset = Cast<USliceDataAsset>(SliceData.GetAsset());
 		
 		if (!IsValid(SliceDataAsset)) continue;
 		if (!SliceDataAsset->GetItemManifest().GetItemType().MatchesTag(DockingRoofType)) continue;
 		
 		DockingDataAssets.Add(SliceDataAsset);
 		USliceMenuSlot* DockingSlot = CreateWidget<USliceMenuSlot>(GetOwningPlayer(), SliceMenuSlotClass);
-		DockingSlot->SetIndex(i);
+		DockingSlot->SetIndex(Index);
 		
 		const FInv_TextFragment* TextFragment = SliceDataAsset->GetItemManifest().GetFragmentOfTypeWithTag<FInv_TextFragment>(FragmentTags::ItemNameFragment);
 		const FInv_ImageFragment* ImageFragment = SliceDataAsset->GetItemManifest().GetFragmentOfTypeWithTag<FInv_ImageFragment>(FragmentTags::IconFragment);
@@ -49,6 +51,8 @@ void USkyportCreatorMenu::InitializeDockingList()
 		DockingSlot->SetSliceName(TextFragment->GetText());
 		DockingSlot->SliceSlotClicked.AddDynamic(this, &ThisClass::DockingSlotClicked);
 		WrapBox_Docking->AddChild(DockingSlot);
+		
+		Index++;
 	}
 }
 
@@ -61,7 +65,7 @@ void USkyportCreatorMenu::DockingSlotClicked(int Index, const FPointerEvent& Mou
 {
 	// TODO: if (bCanCraftItem == false) return;
 		
-	USliceDataAsset* ClickedSlot = DockingDataAssets[Index - 1];
+	USliceDataAsset* ClickedSlot = DockingDataAssets[Index];
 	
 	// Remove the items from the players inventory that were used to craft the item
 	for (const auto Item : AllItemsNeededToCraft)

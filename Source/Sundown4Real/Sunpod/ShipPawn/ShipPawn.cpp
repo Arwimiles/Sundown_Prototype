@@ -15,6 +15,8 @@ AShipPawn::AShipPawn()
 {
 	// Set this pawn to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
 	PrimaryActorTick.bCanEverTick = true;
+	
+	SliceMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Ship Mesh"));
 }
 
 // Called when the game starts or when spawned
@@ -93,6 +95,16 @@ void AShipPawn::ExitShip()
 
 void AShipPawn::CreateSkyport(USliceDataAsset* DockingDataAsset)
 {
-	ASkyportParent* Skyport = GetWorld()->SpawnActor<ASkyportParent>(SkyportClass, GetActorLocation(), GetActorRotation());
-	Skyport->CreateInitialSlices(DockingDataAsset);
+	FVector SkyportLocation = GetActorLocation();
+	FRotator SkyportRotation = FRotator(0, GetActorRotation().Yaw, 0);
+	FVector SkyportScale = FVector(SkyportSize);
+	
+	FTransform Transform = FTransform(SkyportRotation, SkyportLocation, SkyportScale);
+	
+	ASkyportParent* Skyport = GetWorld()->SpawnActor<ASkyportParent>(SkyportClass, Transform);
+	
+	// Grab the sunpod's center socket so the skyport can align itself to it
+	FVector ShipCenterLocation = SliceMesh->GetSocketTransform(SkyportSpawnSocketName).GetLocation();
+	
+	Skyport->CreateInitialSlices(DockingDataAsset, ShipCenterLocation);
 }

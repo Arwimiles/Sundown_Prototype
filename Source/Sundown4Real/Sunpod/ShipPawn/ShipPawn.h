@@ -55,6 +55,9 @@ private:
 	UPROPERTY(EditAnywhere, Category = "Inventory")
 	FString PickupMessage;
 	
+	UPROPERTY(EditAnywhere, Category = "Ship")
+	TObjectPtr<UStaticMeshComponent> SliceMesh = nullptr;
+	
 	TWeakObjectPtr<ASunsuitController> PlayerController;
 	
 	float Rotation;
@@ -78,5 +81,8 @@ private:
 	
 	UPROPERTY(EditDefaultsOnly, Category = "Building")
 	FName SkyportSpawnSocketName;
+	
+	UPROPERTY(EditAnywhere, Category = "Building")
+	float SkyportSize;
 	
 };

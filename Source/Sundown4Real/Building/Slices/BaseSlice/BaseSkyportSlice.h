@@ -19,6 +19,7 @@ public:
 	
 	FTransform GetBottomSocketLocation() const;
 	FTransform GetTopSocketLocation() const;
+	FTransform GetDockSocketLocation() const;
 	FTransform GetFloorSocketLocation() const;
 	
 	float GetTopSocketZOffset() const;
@@ -49,6 +50,9 @@ private:
 	
 	UPROPERTY(EditDefaultsOnly, Category = "Building")
 	FName TopSliceSocketName;
+	
+	UPROPERTY(EditDefaultsOnly, Category = "Building")
+	FName DockSliceSocketName;
 	
 	UPROPERTY(EditDefaultsOnly, Category = "Building")
 	FName FloorSliceSocketName;

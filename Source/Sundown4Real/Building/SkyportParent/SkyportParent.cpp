@@ -33,11 +33,15 @@ void ASkyportParent::BeginPlay()
 	SetActorRotation(FRotator(0,0,0));
 }
 
-void ASkyportParent::CreateInitialSlices(USliceDataAsset* DockingDataAsset)
+void ASkyportParent::CreateInitialSlices(USliceDataAsset* DockingDataAsset, FVector ShipLocation)
 {
 	ABaseSkyportSlice* DockingSlice = SpawnSlice(DockingDataAsset);
 	DockingSlice->ConfirmPlacement();
 	Slices.Add(DockingSlice);
+	
+	// Align the skyport to the ship before doing anything else
+	float AlignedZ = ShipLocation.Z - DockingSlice->GetDockSocketLocation().GetLocation().Z;
+	SetActorLocation(FVector(ShipLocation.X, ShipLocation.Y, AlignedZ));
 	
 	ABaseSkyportSlice* BaseSlice = SpawnSlice(DefaultBaseDataAsset);
 	BaseSlice->ConfirmPlacement();

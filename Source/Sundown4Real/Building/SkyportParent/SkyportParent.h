@@ -20,7 +20,7 @@ public:
 	// Sets default values for this actor's properties
 	ASkyportParent();
 	
-	void CreateInitialSlices(USliceDataAsset* SliceDataAsset);
+	void CreateInitialSlices(USliceDataAsset* SliceDataAsset, FVector ShipLocation);
 	
 	ABaseSkyportSlice* SwapSlice(int Index, USliceDataAsset* SliceDataAsset, float Rotation);
 	ABaseSkyportSlice* InsertSlice(int Index, USliceDataAsset* SliceDataAsset, float Rotation);

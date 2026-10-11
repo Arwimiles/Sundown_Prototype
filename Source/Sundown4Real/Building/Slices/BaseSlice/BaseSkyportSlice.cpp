@@ -43,6 +43,11 @@ FTransform ABaseSkyportSlice::GetTopSocketLocation() const
 	return SliceMesh->GetSocketTransform(TopSliceSocketName);
 }
 
+FTransform ABaseSkyportSlice::GetDockSocketLocation() const
+{
+	return SliceMesh->GetSocketTransform(DockSliceSocketName);
+}
+
 FTransform ABaseSkyportSlice::GetFloorSocketLocation() const
 {
 	return SliceMesh->GetSocketTransform(BottomSliceSocketName);
