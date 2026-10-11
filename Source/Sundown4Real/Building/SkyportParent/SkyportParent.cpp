@@ -14,13 +14,13 @@ ASkyportParent::ASkyportParent()
 {
 	// Set this actor to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
 	PrimaryActorTick.bCanEverTick = false;
-	
+
 	USceneComponent* RootSceneComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root Component"));
 	SetRootComponent(RootSceneComponent);
-	
+
 	SpringArmComponent = CreateDefaultSubobject<USpringArmComponent>(TEXT("Camera Parent"));
 	SpringArmComponent->SetupAttachment(RootComponent);
-	
+
 	SkyportCamera = CreateDefaultSubobject<UCameraComponent>(TEXT("Skyport Camera"));
 	SkyportCamera->SetupAttachment(SpringArmComponent);
 }
@@ -33,26 +33,23 @@ void ASkyportParent::BeginPlay()
 	SetActorRotation(FRotator(0,0,0));
 }
 
-void ASkyportParent::AddBasePlatform(USliceDataAsset* SliceDataAsset)
+void ASkyportParent::CreateInitialSlices(USliceDataAsset* DockingDataAsset)
 {
-	ABaseSkyportSlice* NewSlice = GetWorld()->SpawnActor<ABaseSkyportSlice>(SliceDataAsset->GetItemManifest().GetActorClass());
-	NewSlice->ConfirmPlacement();
-	Slices.Add(NewSlice);
+	ABaseSkyportSlice* DockingSlice = SpawnSlice(DockingDataAsset);
+	DockingSlice->ConfirmPlacement();
+	Slices.Add(DockingSlice);
 	
-	SnapSlice(NewSlice);
+	ABaseSkyportSlice* BaseSlice = SpawnSlice(DefaultBaseDataAsset);
+	BaseSlice->ConfirmPlacement();
+	Slices.Add(BaseSlice);
+	
+	SnapSlice(BaseSlice);
 	SetCameraLocation();
-}
-
-void ASkyportParent::CreateDockingPlatform(USliceDataAsset* SliceDataAsset)
-{
-	ABaseSkyportSlice* NewSlice = GetWorld()->SpawnActor<ABaseSkyportSlice>(SliceDataAsset->GetItemManifest().GetActorClass(), GetActorTransform());
-	NewSlice->ConfirmPlacement();
-	Slices.Add(NewSlice);
 }
 
 ABaseSkyportSlice* ASkyportParent::SwapSlice(int Index, USliceDataAsset* SliceDataAsset, float Rotation)
 {
-	ABaseSkyportSlice* NewSlice = GetWorld()->SpawnActor<ABaseSkyportSlice>(SliceDataAsset->GetItemManifest().GetActorClass());
+	ABaseSkyportSlice* NewSlice = SpawnSlice(SliceDataAsset);
 	NewSlice->SetActorRotation(FRotator(0,Rotation,0));
 	Slices[Index]->Destroy();
 	Slices[Index] = NewSlice;
@@ -64,7 +61,7 @@ ABaseSkyportSlice* ASkyportParent::SwapSlice(int Index, USliceDataAsset* SliceDa
 
 ABaseSkyportSlice* ASkyportParent::InsertSlice(int Index, USliceDataAsset* SliceDataAsset, float Rotation)
 {
-	ABaseSkyportSlice* NewSlice = GetWorld()->SpawnActor<ABaseSkyportSlice>(SliceDataAsset->GetItemManifest().GetActorClass());
+	ABaseSkyportSlice* NewSlice = SpawnSlice(SliceDataAsset);
 	NewSlice->SetActorRotation(FRotator(0,Rotation,0));
 	Slices.Insert(NewSlice, Index + 1);
 	
@@ -142,4 +139,11 @@ void ASkyportParent::RotateCamera(FVector2D Rotation)
 void ASkyportParent::RotateCameraEnded()
 {
 	bAlreadyRotating = false;
+}
+
+ABaseSkyportSlice* ASkyportParent::SpawnSlice(USliceDataAsset* SliceDataAsset)
+{
+	ABaseSkyportSlice* NewSlice = GetWorld()->SpawnActor<ABaseSkyportSlice>(SliceDataAsset->GetItemManifest().GetActorClass());
+	NewSlice->AttachToActor(this, FAttachmentTransformRules(EAttachmentRule::KeepRelative, false));
+	return NewSlice;
 }

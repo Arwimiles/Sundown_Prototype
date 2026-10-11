@@ -3,6 +3,7 @@
 
 #include "ShipPawn.h"
 
+#include "Building/SkyportParent/SkyportParent.h"
 #include "GameFramework/Character.h"
 #include "Interaction/Component/InteractorComponent.h"
 #include "Player/PlayerController/SunsuitController.h"
@@ -88,4 +89,10 @@ void AShipPawn::ExitShip()
 {
 	if (!PlayerController.IsValid()) return;
 	PlayerController->PossessPlayer();
+}
+
+void AShipPawn::CreateSkyport(USliceDataAsset* DockingDataAsset)
+{
+	ASkyportParent* Skyport = GetWorld()->SpawnActor<ASkyportParent>(SkyportClass, GetActorLocation(), GetActorRotation());
+	Skyport->CreateInitialSlices(DockingDataAsset);
 }

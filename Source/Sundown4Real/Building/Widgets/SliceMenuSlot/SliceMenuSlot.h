@@ -10,6 +10,7 @@ class UTextBlock;
 class UImage;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FSliceSlotClicked, int32, Index, const FPointerEvent&, MouseEvent);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FSliceSlotHovered, int32, Index);
 
 UCLASS()
 class SUNDOWN4REAL_API USliceMenuSlot : public UUserWidget
@@ -25,6 +26,7 @@ public:
 	void SetIndex(int IndexToSet);
 	
 	FSliceSlotClicked SliceSlotClicked;
+	FSliceSlotHovered SliceSlotHovered;
 
 private:
 	

@@ -139,7 +139,6 @@ void UInv_CraftingMenu::OnCraftingItemHovered(int32 ListIndex)
 			CanCraftItem = false;
 		}
 	}
-	
 }
 
 bool UInv_CraftingMenu::IsRightClick(const FPointerEvent& InMouseEvent) const

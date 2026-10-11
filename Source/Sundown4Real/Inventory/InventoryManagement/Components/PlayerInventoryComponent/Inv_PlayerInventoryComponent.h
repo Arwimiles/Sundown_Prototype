@@ -8,6 +8,8 @@
 #include "Inv_PlayerInventoryComponent.generated.h"
 
 
+class USliceDataAsset;
+class USkyportCreatorMenu;
 class UInv_Hotbar;
 class UInv_SuitCustomizerMenu;
 class UInv_ToolCustomizerMenu;
@@ -37,8 +39,10 @@ public:
 	void CloseSuitCustomizerMenu();
 	void OpenToolCustomizerMenu();
 	void CloseToolCustomizerMenu();
+	void OpenSkyportCreatorMenu(USkyportCreatorMenu* SkyportMenu);
+	void CloseSkyportCreatorMenu();
 	virtual void OpenInventoryMenu() override;
-	void SetIsInventoryOpen(bool state);
+	void SetIsInventoryOpen(bool bState);
 	
 	// Functions that will hide or show the storage menu if you're interacting with one
 	void ShowStorageMenu();
@@ -159,10 +163,14 @@ private:
 	UPROPERTY(EditAnywhere, Category = "Hotbar")
 	TSubclassOf<UInv_CraftingMenu> CraftingMenuClass;
 	
+	UPROPERTY()
+	TObjectPtr<USkyportCreatorMenu> SkyportCreatorMenu;
+	
 	bool bPlayerMenuOpen;
 	bool bCraftingMenuOpen;
 	bool bSuitCustomizerMenuOpen;
 	bool bToolCustomizerMenuOpen;
+	bool bSkyportCreatorMenuOpen;
 	
 	UPROPERTY(EditAnywhere, Category = "Inventory")
 	float DropSpawnAngleMin = -85.f;

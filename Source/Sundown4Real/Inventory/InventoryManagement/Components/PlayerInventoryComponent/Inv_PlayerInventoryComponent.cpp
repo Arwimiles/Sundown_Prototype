@@ -4,6 +4,7 @@
 #include "Inventory/InventoryManagement/Components/PlayerInventoryComponent/Inv_PlayerInventoryComponent.h"
 
 #include "Blueprint/UserWidget.h"
+#include "Building/Widgets/DockingBuildingMenu/SkyportCreatorMenu.h"
 #include "Components/Image.h"
 #include "Interaction/Component/InteractorComponent.h"
 #include "Inventory/InventoryManagement/Utils/Inv_InventoryStatics.h"
@@ -560,9 +561,9 @@ void UInv_PlayerInventoryComponent::UnSelectAllHotbarSlots()
 	LastHotbarSlotSelected = INDEX_NONE;
 }
 
-void UInv_PlayerInventoryComponent::SetIsInventoryOpen(bool state)
+void UInv_PlayerInventoryComponent::SetIsInventoryOpen(bool bState)
 {
-	bInventoryMenuOpen = state;
+	bInventoryMenuOpen = bState;
 }
 
 void UInv_PlayerInventoryComponent::RemoveItemFromHotbarSlot(UInv_HotbarSlot* HotbarSlot)
@@ -702,6 +703,34 @@ void UInv_PlayerInventoryComponent::CloseToolCustomizerMenu()
 	if (!IsValid(ToolCustomizerMenu) || !IsValid(InventoryMenu)) return;
 	ToolCustomizerMenu->SetVisibility(ESlateVisibility::Collapsed);
 	bToolCustomizerMenuOpen = false;
+}
+
+void UInv_PlayerInventoryComponent::OpenSkyportCreatorMenu(USkyportCreatorMenu* SkyportMenu)
+{
+	if (!OwningController.IsValid()) return;
+	OwningController->ActivateUI();
+	
+	SkyportMenu->AddToViewport();
+	
+	UnSelectAllHotbarSlots();
+	DisableInteraction();
+	
+	SkyportCreatorMenu = SkyportMenu;
+	bSkyportCreatorMenuOpen = true;
+}
+
+void UInv_PlayerInventoryComponent::CloseSkyportCreatorMenu()
+{
+	if (!IsValid(SkyportCreatorMenu)) return;
+	if (!OwningController.IsValid()) return;
+	OwningController->DeactivateUI();	
+	
+	EnableInteraction();
+	
+	SkyportCreatorMenu->RemoveFromParent();
+	SkyportCreatorMenu = nullptr;
+	
+	bSkyportCreatorMenuOpen = false;
 }
 
 void UInv_PlayerInventoryComponent::OpenInventoryMenu()

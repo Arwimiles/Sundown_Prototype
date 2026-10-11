@@ -28,11 +28,6 @@ public:
 	
 	virtual void TickComponent(float DeltaTime, enum ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 	
-	void AddSlice(USliceDataAsset* SliceDataAsset);
-	
-	UFUNCTION(BlueprintCallable)
-	void CreateSkyport();
-	
 	UFUNCTION(BlueprintCallable)
 	void RotateSlice(float InputValue);
 	

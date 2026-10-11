@@ -7,6 +7,8 @@
 #include "Interaction/InteractionInterface/InteractionInterface.h"
 #include "ShipPawn.generated.h"
 
+class ASkyportParent;
+class USliceDataAsset;
 class UGI_SkyInstance;
 class ASunsuitController;
 
@@ -38,6 +40,9 @@ public:
 	
 	UFUNCTION(BlueprintCallable)
 	void ExitShip();
+	
+	UFUNCTION()
+	void CreateSkyport(USliceDataAsset* DockingDataAsset);
 
 private:
 	
@@ -67,5 +72,11 @@ private:
 	float Movement_DeccelerationRate;
 	UPROPERTY(EditAnywhere, Category = "Movement")
 	float Movement_MaxSpeed;
+	
+	UPROPERTY(EditAnywhere, Category = "Building")
+	TSubclassOf<ASkyportParent> SkyportClass;
+	
+	UPROPERTY(EditDefaultsOnly, Category = "Building")
+	FName SkyportSpawnSocketName;
 	
 };

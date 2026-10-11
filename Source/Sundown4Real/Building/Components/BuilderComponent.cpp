@@ -56,22 +56,17 @@ void UBuilderComponent::BeginPlay()
 	BuildingMenu->BuildingMenuMouseUp.AddDynamic(this, &ThisClass::OnMouseDragEnded);
 }
 
-void UBuilderComponent::AddSlice(USliceDataAsset* SliceDataAsset)
-{
-	if (!IsValid(CurrentSkyport)) return;
-	
-	CurrentSkyport->AddBasePlatform(SliceDataAsset);
-}
-
+/*
 void UBuilderComponent::CreateSkyport()
 {
 	ASkyportParent* Skyport = GetWorld()->SpawnActor<ASkyportParent>(SkyportClass, GetOwner()->GetTransform());
-	Skyport->CreateDockingPlatform(DockingPlatformAsset);
+	Skyport->CreateInitialSlices(DockingPlatformAsset);
 	Skyport->AddBasePlatform(BasePlatformAsset);
 	OwningController->SetViewTarget(Skyport);
 	CurrentSkyport = Skyport;
 	RefreshSkyportSliceViewer();
-}
+} 
+*/
 
 void UBuilderComponent::ToggleBuildingMenu()
 {

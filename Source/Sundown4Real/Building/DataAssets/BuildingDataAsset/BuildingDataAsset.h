@@ -17,6 +17,9 @@ class SUNDOWN4REAL_API UBuildingDataAsset : public UDataAsset
 	
 public:
 	
+	UFUNCTION(BlueprintCallable, BlueprintPure)
+	TMap<UInv_ItemDataAsset*, int32> GetRecipe() const { return Recipe; }
+	
 	virtual FInv_ItemManifest& GetItemManifest() { return ItemManifest; }
 	bool GetIsDiscoveredByDefault() const { return bIsDiscoveredByDefault; }
 
@@ -30,5 +33,6 @@ private:
 	
 	UPROPERTY(EditAnywhere, Category = "Building")
 	FInv_ItemManifest ItemManifest;
+	
 	
 };

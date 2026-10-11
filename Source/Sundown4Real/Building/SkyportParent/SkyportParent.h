@@ -20,8 +20,7 @@ public:
 	// Sets default values for this actor's properties
 	ASkyportParent();
 	
-	void AddBasePlatform(USliceDataAsset* SliceDataAsset);
-	void CreateDockingPlatform(USliceDataAsset* SliceDataAsset);
+	void CreateInitialSlices(USliceDataAsset* SliceDataAsset);
 	
 	ABaseSkyportSlice* SwapSlice(int Index, USliceDataAsset* SliceDataAsset, float Rotation);
 	ABaseSkyportSlice* InsertSlice(int Index, USliceDataAsset* SliceDataAsset, float Rotation);
@@ -44,6 +43,8 @@ protected:
 
 private:
 	
+	ABaseSkyportSlice* SpawnSlice(USliceDataAsset* SliceDataAsset);
+	
 	TArray<TObjectPtr<ABaseSkyportSlice>> Slices;
 	
 	UPROPERTY(EditAnywhere)
@@ -58,6 +59,8 @@ private:
 	float CameraDistanceOffset;
 	UPROPERTY(EditAnywhere, Category = "Building")
 	float CameraOrbitSpeed { 1 };
+	UPROPERTY(EditAnywhere, Category = "Building")
+	USliceDataAsset* DefaultBaseDataAsset;
 	
 	bool bAlreadyRotating { false };
 	FRotator RotationBeforeRotating;
