@@ -3,6 +3,7 @@
 
 #include "Inventory/InventoryManagement/Utils/Inv_InventoryStatics.h"
 
+#include "Building/Components/BuilderComponent.h"
 #include "GameFramework/PlayerController.h"
 #include "Interaction/Component/InteractorComponent.h"
 #include "Inventory/InventoryManagement/Components/PlayerInventoryComponent/Inv_PlayerInventoryComponent.h"
@@ -14,6 +15,14 @@ UInv_PlayerInventoryComponent* UInv_InventoryStatics::GetPlayerInventoryComponen
 	
 	UInv_PlayerInventoryComponent* InventoryComponent = PlayerController->FindComponentByClass<UInv_PlayerInventoryComponent>();
 	return InventoryComponent;
+}
+
+UBuilderComponent* UInv_InventoryStatics::GetPlayerBuilderComponent(const APlayerController* PlayerController)
+{
+	if (!IsValid(PlayerController)) return nullptr;
+	
+	UBuilderComponent* BuilderComponent = PlayerController->FindComponentByClass<UBuilderComponent>();
+	return BuilderComponent;
 }
 
 UInteractorComponent* UInv_InventoryStatics::GetInteractorComponent(const APlayerController* PlayerController)

@@ -68,30 +68,17 @@ void UBuilderComponent::CreateSkyport()
 } 
 */
 
-void UBuilderComponent::ToggleBuildingMenu()
+void UBuilderComponent::BeginBuilding(ASkyportParent* Skyport)
 {
-	if (bBuildingMenuOpen)
-	{
-		BuildingMenu->SetVisibility(ESlateVisibility::Collapsed);
+	CurrentSkyport = Skyport;
+	
+	RefreshSkyportSliceViewer();
+	BuildingMenu->SetVisibility(ESlateVisibility::SelfHitTestInvisible);
 		
-		FInputModeGameOnly InputMode;
+	FInputModeGameAndUI InputMode;
 
-		OwningController->SetInputMode(InputMode);
-		OwningController->SetShowMouseCursor(false);
-		
-		bBuildingMenuOpen = false;
-	}
-	else
-	{
-		BuildingMenu->SetVisibility(ESlateVisibility::Visible);
-		
-		FInputModeGameAndUI InputMode;
-
-		OwningController->SetInputMode(InputMode);
-		OwningController->SetShowMouseCursor(true);
-		
-		bBuildingMenuOpen = true;
-	}
+	OwningController->SetInputMode(InputMode);
+	OwningController->SetShowMouseCursor(true);
 }
 
 void UBuilderComponent::ConstructBuildingMenu()

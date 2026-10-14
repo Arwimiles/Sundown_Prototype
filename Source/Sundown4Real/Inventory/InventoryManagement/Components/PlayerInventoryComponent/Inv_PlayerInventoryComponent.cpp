@@ -417,6 +417,10 @@ void UInv_PlayerInventoryComponent::ToggleMenus()
 	{
 		CloseCraftingMenu();
 	}
+	else if (bSkyportCreatorMenuOpen)
+	{
+		CloseSkyportCreatorMenu();
+	}
 	else
 	{
 		OnMenuOpened();

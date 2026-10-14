@@ -75,6 +75,7 @@ void USkyportCreatorMenu::DockingSlotClicked(int Index, const FPointerEvent& Mou
 	}
 	
 	CreateSkyport.Broadcast(ClickedSlot);
+	InventoryComponent->CloseSkyportCreatorMenu();
 }
 
 void USkyportCreatorMenu::DockingSlotHovered(int Index)

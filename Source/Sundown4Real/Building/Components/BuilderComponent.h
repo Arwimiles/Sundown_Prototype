@@ -31,8 +31,7 @@ public:
 	UFUNCTION(BlueprintCallable)
 	void RotateSlice(float InputValue);
 	
-	UFUNCTION(BlueprintCallable)
-	void ToggleBuildingMenu();
+	void BeginBuilding(ASkyportParent* Skyport);
 
 protected:
 	// Called when the game starts

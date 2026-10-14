@@ -7,6 +7,7 @@
 #include "Inventory/Widgets/Utils/Inv_WidgetUtils.h"
 #include "Inv_InventoryStatics.generated.h"
 
+class UBuilderComponent;
 class UInv_PlayerMenu;
 class UInteractorComponent;
 class UInv_PlayerInventoryComponent;
@@ -23,6 +24,9 @@ public:
 	
 	UFUNCTION(BlueprintCallable, Category = "Inventory")
 	static UInv_PlayerInventoryComponent* GetPlayerInventoryComponent(const APlayerController* PlayerController);
+	
+	UFUNCTION(BlueprintCallable, Category = "Inventory")
+	static UBuilderComponent* GetPlayerBuilderComponent(const APlayerController* PlayerController);
 	
 	UFUNCTION(BlueprintCallable, Category = "Inventory")
 	static UInteractorComponent* GetInteractorComponent(const APlayerController* PlayerController);
