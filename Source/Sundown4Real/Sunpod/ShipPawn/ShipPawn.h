@@ -41,6 +41,9 @@ public:
 	UFUNCTION(BlueprintCallable)
 	void ExitShip();
 	
+	UFUNCTION(BlueprintCallable)
+	void AddImpulse(FVector ImpulseToAdd);
+	
 	UFUNCTION()
 	void CreateSkyport(USliceDataAsset* DockingDataAsset);
 
@@ -75,6 +78,8 @@ private:
 	float Movement_DeccelerationRate;
 	UPROPERTY(EditAnywhere, Category = "Movement")
 	float Movement_MaxSpeed;
+	
+	FVector Impulse;
 	
 	UPROPERTY(EditAnywhere, Category = "Building")
 	TSubclassOf<ASkyportParent> SkyportClass;

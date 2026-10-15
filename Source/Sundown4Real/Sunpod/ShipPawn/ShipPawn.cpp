@@ -38,8 +38,11 @@ void AShipPawn::Tick(float DeltaTime)
 	AddActorLocalRotation(Rotator);
 	
 	Movement = FMath::Lerp(Movement, 0, Movement_DeccelerationRate);
-	FVector3d Position = GetActorRotation().Vector().ForwardVector * Movement;
+	FVector Position = GetActorRotation().Vector().ForwardVector * Movement;
 	AddActorLocalOffset(Position);
+	
+	Impulse = FMath::Lerp(Impulse, FVector(0,0,0), Movement_DeccelerationRate);
+	AddActorLocalOffset(Impulse);
 	
 	if (!IsValid(SkyInstance)) return;
 	SkyInstance->ShipLocation = GetActorLocation();
@@ -91,6 +94,12 @@ void AShipPawn::ExitShip()
 {
 	if (!PlayerController.IsValid()) return;
 	PlayerController->PossessPlayer();
+}
+
+void AShipPawn::AddImpulse(FVector ImpulseToAdd)
+{
+	Impulse = Impulse + ImpulseToAdd;
+	
 }
 
 void AShipPawn::CreateSkyport(USliceDataAsset* DockingDataAsset)
