@@ -72,7 +72,11 @@ void UBuilderComponent::BeginBuilding(ASkyportParent* Skyport)
 {
 	CurrentSkyport = Skyport;
 	
-	if (OwningController.IsValid()) OwningController->SetViewTarget(Skyport);
+	if (OwningController.IsValid())
+	{
+		PlayerViewTarget = OwningController->GetViewTarget();	
+		OwningController->SetViewTarget(Skyport);
+	}
 	
 	RefreshSkyportSliceViewer();
 	BuildingMenu->SetVisibility(ESlateVisibility::Visible);
@@ -81,6 +85,22 @@ void UBuilderComponent::BeginBuilding(ASkyportParent* Skyport)
 
 	OwningController->SetInputMode(InputMode);
 	OwningController->SetShowMouseCursor(true);
+}
+
+void UBuilderComponent::EndBuilding()
+{
+	if (CurrentSkyport == nullptr) return;
+	
+	CurrentSkyport = nullptr;
+	
+	if (OwningController.IsValid()) OwningController->SetViewTarget(PlayerViewTarget.Get());
+	
+	BuildingMenu->SetVisibility(ESlateVisibility::Collapsed);
+		
+	FInputModeGameOnly InputMode;
+
+	OwningController->SetInputMode(InputMode);
+	OwningController->SetShowMouseCursor(false);
 }
 
 void UBuilderComponent::ConstructBuildingMenu()

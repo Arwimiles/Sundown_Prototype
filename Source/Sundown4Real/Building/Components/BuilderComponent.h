@@ -32,6 +32,9 @@ public:
 	void RotateSlice(float InputValue);
 	
 	void BeginBuilding(ASkyportParent* Skyport);
+	
+	UFUNCTION(BlueprintCallable)
+	void EndBuilding();
 
 protected:
 	// Called when the game starts
@@ -74,6 +77,7 @@ private:
 	
 	float SliceRotation;
 	
+	TWeakObjectPtr<AActor> PlayerViewTarget;
 	TWeakObjectPtr<APlayerController> OwningController;
 	
 	UPROPERTY(Transient, VisibleInstanceOnly)
