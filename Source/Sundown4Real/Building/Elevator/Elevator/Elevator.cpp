@@ -60,7 +60,13 @@ void AElevator::TeleportToSlice(int Index)
 
 void AElevator::ElevatorDown()
 {
-	float NewTargetLocation = Skyport->GetSliceFloor(TargetSlice + 1);
+	float NewTargetLocation = 0;
+	
+	for (int i = 1; i < Skyport->GetSlices().Num() - TargetSlice; i++)
+	{
+		NewTargetLocation = Skyport->GetSliceFloor(TargetSlice + i);
+        if (NewTargetLocation != 0) break;
+	}
 	if (NewTargetLocation == 0) return;
 	
 	TargetLocation = NewTargetLocation;
@@ -70,7 +76,13 @@ void AElevator::ElevatorDown()
 
 void AElevator::ElevatorUp()
 {
-	float NewTargetLocation = Skyport->GetSliceFloor(TargetSlice - 1);
+	float NewTargetLocation = 0;
+
+	for (int i = TargetSlice - 1; i >= 0; i--)
+	{
+		NewTargetLocation = Skyport->GetSliceFloor(i);
+		if (NewTargetLocation != 0) break;
+	}
 	if (NewTargetLocation == 0) return;
 	
 	TargetLocation = NewTargetLocation;
