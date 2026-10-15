@@ -22,9 +22,6 @@ public:
 	FVector GetDockSocketLocation() const;
 	FVector GetFloorSocketLocation() const;
 	
-	float GetBottomSocketZOffset() const;
-	float GetTopSocketZOffset() const;
-	
 	FText GetSliceName() const;
 	UTexture2D* GetIcon() const;
 	USliceDataAsset* GetSliceDataAsset() const;

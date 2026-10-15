@@ -6,6 +6,7 @@
 #include "Camera/CameraComponent.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "Building/DataAssets/SliceDataAsset/SliceDataAsset.h"
+#include "Building/Elevator/Elevator/Elevator.h"
 #include "Building/Slices/BaseSlice/BaseSkyportSlice.h"
 
 
@@ -23,6 +24,13 @@ ASkyportParent::ASkyportParent()
 
 	SkyportCamera = CreateDefaultSubobject<UCameraComponent>(TEXT("Skyport Camera"));
 	SkyportCamera->SetupAttachment(SpringArmComponent);
+}
+
+float ASkyportParent::GetSliceFloor(int Index)
+{
+	if (!Slices.IsValidIndex(Index)) return 0;
+	
+	return Slices[Index]->GetFloorSocketLocation().Z;
 }
 
 // Called when the game starts or when spawned
@@ -49,6 +57,12 @@ void ASkyportParent::CreateInitialSlices(USliceDataAsset* DockingDataAsset, FVec
 	Slices.Add(BaseSlice);
 	
 	SnapSlice(BaseSlice);
+	
+	AElevator* Elevator = GetWorld()->SpawnActor<AElevator>(ElevatorClass, GetActorTransform());
+	Elevator->AttachToActor(this, FAttachmentTransformRules(EAttachmentRule::KeepRelative, false));
+	Elevator->SetActorLocation(DockingSlice->GetFloorSocketLocation());
+	Elevator->SetSkyportReference(this);
+	
 	SetCameraLocation();
 }
 

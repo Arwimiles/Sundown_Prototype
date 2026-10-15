@@ -33,39 +33,52 @@ void ABaseSkyportSlice::BeginPlay()
 	}
 }
 
-float ABaseSkyportSlice::GetBottomSocketZOffset() const
-{
-	UStaticMeshSocket const* Socket = SliceMesh->GetSocketByName(BottomSliceSocketName);
-	
-	return Socket->RelativeLocation.Z;
-}
-
 FVector ABaseSkyportSlice::GetTopSocketLocation() const
 {
-	return SliceMesh->GetSocketLocation(TopSliceSocketName);
+	if (SliceMesh->DoesSocketExist(TopSliceSocketName))
+	{
+		return SliceMesh->GetSocketLocation(TopSliceSocketName);
+	}
+	else
+	{
+		return FVector(0,0,0);
+	}
 }
 
 FVector ABaseSkyportSlice::GetBottomSocketLocation() const
 {
-	return SliceMesh->GetSocketLocation(BottomSliceSocketName);
-
+	if (SliceMesh->DoesSocketExist(BottomSliceSocketName))
+	{
+		return SliceMesh->GetSocketLocation(BottomSliceSocketName);
+	}
+	else
+	{
+		return FVector(0,0,0);
+	}
 }
 
 FVector ABaseSkyportSlice::GetDockSocketLocation() const
 {
-	return SliceMesh->GetSocketLocation(DockSliceSocketName);
+	if (SliceMesh->DoesSocketExist(DockSliceSocketName))
+	{
+		return SliceMesh->GetSocketLocation(DockSliceSocketName);
+	}
+	else
+	{
+		return FVector(0,0,0);
+	}
 }
 
 FVector ABaseSkyportSlice::GetFloorSocketLocation() const
 {
-	return SliceMesh->GetSocketLocation(BottomSliceSocketName);
-}
-
-float ABaseSkyportSlice::GetTopSocketZOffset() const
-{
-	UStaticMeshSocket const* Socket = SliceMesh->GetSocketByName(TopSliceSocketName);
-	
-	return Socket->RelativeLocation.Z;
+	if (SliceMesh->DoesSocketExist(FloorSliceSocketName))
+	{
+		return SliceMesh->GetSocketLocation(FloorSliceSocketName);
+	}
+	else
+	{
+		return FVector(0,0,0);
+	}
 }
 
 FText ABaseSkyportSlice::GetSliceName() const

@@ -6,6 +6,7 @@
 #include "GameFramework/Actor.h"
 #include "SkyportParent.generated.h"
 
+class AElevator;
 class USpringArmComponent;
 class UCameraComponent;
 class ABaseSkyportSlice;
@@ -36,6 +37,7 @@ public:
 	void RotateCameraEnded();
 	
 	TArray<TObjectPtr<ABaseSkyportSlice>> GetSlices() { return Slices; }
+	float GetSliceFloor(int Index);
 
 protected:
 	// Called when the game starts or when spawned
@@ -61,6 +63,8 @@ private:
 	float CameraOrbitSpeed { 1 };
 	UPROPERTY(EditAnywhere, Category = "Building")
 	USliceDataAsset* DefaultBaseDataAsset;
+	UPROPERTY(EditAnywhere, Category = "Building")
+	TSubclassOf<AElevator> ElevatorClass;
 	
 	bool bAlreadyRotating { false };
 	FRotator RotationBeforeRotating;
