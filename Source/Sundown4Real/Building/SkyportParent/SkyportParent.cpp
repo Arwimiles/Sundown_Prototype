@@ -37,10 +37,11 @@ void ASkyportParent::CreateInitialSlices(USliceDataAsset* DockingDataAsset, FVec
 {
 	ABaseSkyportSlice* DockingSlice = SpawnSlice(DockingDataAsset);
 	DockingSlice->ConfirmPlacement();
+	DockingSlice->SetActorLocation(GetActorLocation());
 	Slices.Add(DockingSlice);
 	
 	// Align the skyport to the ship before doing anything else
-	float AlignedZ = ShipLocation.Z - DockingSlice->GetDockSocketLocation().GetLocation().Z;
+	float AlignedZ = ShipLocation.Z - DockingSlice->GetDockSocketLocation().Z;
 	SetActorLocation(FVector(ShipLocation.X, ShipLocation.Y, AlignedZ));
 	
 	ABaseSkyportSlice* BaseSlice = SpawnSlice(DefaultBaseDataAsset);
@@ -98,10 +99,13 @@ void ASkyportParent::SnapSlice(ABaseSkyportSlice* Slice)
 	int IndexOfThisSlice = Slices.Find(Slice);
 	
 	const ABaseSkyportSlice* SliceOnTop = Slices[IndexOfThisSlice - 1];
-	const FTransform SliceBottom = SliceOnTop->GetBottomSocketLocation();
-	float ZOffset = Slice->GetTopSocketZOffset();
+	FVector SliceBottom = SliceOnTop->GetBottomSocketLocation();
 	
-	Slice->SetActorRelativeLocation(FVector3d(SliceBottom.GetLocation().X, SliceBottom.GetLocation().Y, SliceBottom.GetLocation().Z - ZOffset));
+	Slice->SetActorLocation(FVector3d(SliceBottom.X, SliceBottom.Y, SliceBottom.Z));
+	
+	FVector SliceTop = Slice->GetTopSocketLocation();
+	Slice->SetActorLocation(FVector3d(SliceBottom.X, SliceBottom.Y, SliceBottom.Z - (SliceTop.Z - Slice->GetActorLocation().Z)));
+	
 }
 
 void ASkyportParent::RefreshSlicePositions(int IndexOfSliceToStartAt)
@@ -116,13 +120,13 @@ void ASkyportParent::RefreshSlicePositions(int IndexOfSliceToStartAt)
 
 void ASkyportParent::SetCameraLocation()
 {
-	float TopOfSkyport = Slices[0]->GetTopSocketLocation().GetLocation().Z;
-	float BottomOfSkyport = Slices.Last()->GetBottomSocketLocation().GetLocation().Z;
+	float TopOfSkyport = Slices[0]->GetTopSocketLocation().Z;
+	float BottomOfSkyport = Slices.Last()->GetBottomSocketLocation().Z;
 	float MiddleOfSkyport = (TopOfSkyport + BottomOfSkyport) / 2;
 	
 	SpringArmComponent->SetWorldLocation(FVector3d(SpringArmComponent->GetComponentLocation().X, SpringArmComponent->GetComponentLocation().Y, (MiddleOfSkyport)));
 	
-	SpringArmComponent->TargetArmLength = ((TopOfSkyport - BottomOfSkyport) * CameraDistanceMultiplier) + CameraDistanceOffset;
+	SpringArmComponent->TargetArmLength = (((TopOfSkyport - BottomOfSkyport) * CameraDistanceMultiplier) + CameraDistanceOffset) * GetActorScale().X;
 }
 
 void ASkyportParent::RotateCamera(FVector2D Rotation)
@@ -147,7 +151,7 @@ void ASkyportParent::RotateCameraEnded()
 
 ABaseSkyportSlice* ASkyportParent::SpawnSlice(USliceDataAsset* SliceDataAsset)
 {
-	ABaseSkyportSlice* NewSlice = GetWorld()->SpawnActor<ABaseSkyportSlice>(SliceDataAsset->GetItemManifest().GetActorClass());
+	ABaseSkyportSlice* NewSlice = GetWorld()->SpawnActor<ABaseSkyportSlice>(SliceDataAsset->GetItemManifest().GetActorClass(), GetActorTransform());
 	NewSlice->AttachToActor(this, FAttachmentTransformRules(EAttachmentRule::KeepRelative, false));
 	return NewSlice;
 }

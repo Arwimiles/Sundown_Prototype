@@ -72,8 +72,10 @@ void UBuilderComponent::BeginBuilding(ASkyportParent* Skyport)
 {
 	CurrentSkyport = Skyport;
 	
+	if (OwningController.IsValid()) OwningController->SetViewTarget(Skyport);
+	
 	RefreshSkyportSliceViewer();
-	BuildingMenu->SetVisibility(ESlateVisibility::SelfHitTestInvisible);
+	BuildingMenu->SetVisibility(ESlateVisibility::Visible);
 		
 	FInputModeGameAndUI InputMode;
 

@@ -17,11 +17,12 @@ public:
 	// Sets default values for this actor's properties
 	ABaseSkyportSlice();
 	
-	FTransform GetBottomSocketLocation() const;
-	FTransform GetTopSocketLocation() const;
-	FTransform GetDockSocketLocation() const;
-	FTransform GetFloorSocketLocation() const;
+	FVector GetBottomSocketLocation() const;
+	FVector GetTopSocketLocation() const;
+	FVector GetDockSocketLocation() const;
+	FVector GetFloorSocketLocation() const;
 	
+	float GetBottomSocketZOffset() const;
 	float GetTopSocketZOffset() const;
 	
 	FText GetSliceName() const;

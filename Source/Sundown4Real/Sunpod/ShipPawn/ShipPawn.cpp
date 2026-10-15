@@ -107,7 +107,4 @@ void AShipPawn::CreateSkyport(USliceDataAsset* DockingDataAsset)
 	FVector ShipCenterLocation = SliceMesh->GetSocketTransform(SkyportSpawnSocketName).GetLocation();
 	
 	Skyport->CreateInitialSlices(DockingDataAsset, ShipCenterLocation);
-	
-	if (PlayerController.IsValid()) PlayerController->SetViewTarget(Skyport);
-
 }

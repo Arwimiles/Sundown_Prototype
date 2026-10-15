@@ -33,24 +33,32 @@ void ABaseSkyportSlice::BeginPlay()
 	}
 }
 
-FTransform ABaseSkyportSlice::GetBottomSocketLocation() const
+float ABaseSkyportSlice::GetBottomSocketZOffset() const
 {
-	return SliceMesh->GetSocketTransform(BottomSliceSocketName);
+	UStaticMeshSocket const* Socket = SliceMesh->GetSocketByName(BottomSliceSocketName);
+	
+	return Socket->RelativeLocation.Z;
 }
 
-FTransform ABaseSkyportSlice::GetTopSocketLocation() const
+FVector ABaseSkyportSlice::GetTopSocketLocation() const
 {
-	return SliceMesh->GetSocketTransform(TopSliceSocketName);
+	return SliceMesh->GetSocketLocation(TopSliceSocketName);
 }
 
-FTransform ABaseSkyportSlice::GetDockSocketLocation() const
+FVector ABaseSkyportSlice::GetBottomSocketLocation() const
 {
-	return SliceMesh->GetSocketTransform(DockSliceSocketName);
+	return SliceMesh->GetSocketLocation(BottomSliceSocketName);
+
 }
 
-FTransform ABaseSkyportSlice::GetFloorSocketLocation() const
+FVector ABaseSkyportSlice::GetDockSocketLocation() const
 {
-	return SliceMesh->GetSocketTransform(BottomSliceSocketName);
+	return SliceMesh->GetSocketLocation(DockSliceSocketName);
+}
+
+FVector ABaseSkyportSlice::GetFloorSocketLocation() const
+{
+	return SliceMesh->GetSocketLocation(BottomSliceSocketName);
 }
 
 float ABaseSkyportSlice::GetTopSocketZOffset() const
