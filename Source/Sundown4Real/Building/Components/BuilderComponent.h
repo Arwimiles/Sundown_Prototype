@@ -70,6 +70,9 @@ private:
 	void OnConfirmButtonClicked(const FPointerEvent& MouseEvent);
 	
 	UFUNCTION()
+	void OnExitButtonClicked(const FPointerEvent& MouseEvent);
+	
+	UFUNCTION()
 	void OnMouseDragStarted();
 	
 	UFUNCTION()
@@ -77,7 +80,6 @@ private:
 	
 	float SliceRotation;
 	
-	TWeakObjectPtr<AActor> PlayerViewTarget;
 	TWeakObjectPtr<APlayerController> OwningController;
 	
 	UPROPERTY(Transient, VisibleInstanceOnly)

@@ -42,6 +42,7 @@ public:
 	
 	UCancelButton* GetCancelButton() const { return CancelButton; }
 	UConfirmButton* GetConfirmButton() const { return ConfirmButton; }
+	UCancelButton* GetExitButton() const { return ExitButton; }
 	void SetCancelButtonVisibility(ESlateVisibility SlateVisibility);
 	void SetConfirmButtonVisibility(ESlateVisibility SlateVisibility);
 	
@@ -57,6 +58,9 @@ private:
 	
 	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UConfirmButton> ConfirmButton;
+	
+	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UCancelButton> ExitButton;
 	
 	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UScrollBox> ScrollBox_MainSlices;

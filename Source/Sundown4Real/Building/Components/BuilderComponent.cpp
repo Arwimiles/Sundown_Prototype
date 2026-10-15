@@ -52,6 +52,7 @@ void UBuilderComponent::BeginPlay()
 	
 	BuildingMenu->GetCancelButton()->CancelButonClicked.AddDynamic(this, &ThisClass::OnCancelButtonClicked);
 	BuildingMenu->GetConfirmButton()->ConfirmButtonClicked.AddDynamic(this, &ThisClass::OnConfirmButtonClicked);
+	BuildingMenu->GetExitButton()->CancelButonClicked.AddDynamic(this, &ThisClass::OnExitButtonClicked);
 	BuildingMenu->BuildingMenuMouseDown.AddDynamic(this, &ThisClass::OnMouseDragStarted);
 	BuildingMenu->BuildingMenuMouseUp.AddDynamic(this, &ThisClass::OnMouseDragEnded);
 }
@@ -72,11 +73,7 @@ void UBuilderComponent::BeginBuilding(ASkyportParent* Skyport)
 {
 	CurrentSkyport = Skyport;
 	
-	if (OwningController.IsValid())
-	{
-		PlayerViewTarget = OwningController->GetViewTarget();	
-		OwningController->SetViewTarget(Skyport);
-	}
+	if (OwningController.IsValid()) OwningController->SetViewTarget(Skyport);
 	
 	RefreshSkyportSliceViewer();
 	BuildingMenu->SetVisibility(ESlateVisibility::Visible);
@@ -93,7 +90,7 @@ void UBuilderComponent::EndBuilding()
 	
 	CurrentSkyport = nullptr;
 	
-	if (OwningController.IsValid()) OwningController->SetViewTarget(PlayerViewTarget.Get());
+	if (OwningController.IsValid()) OwningController->SetViewTarget(OwningController->GetPawn());
 	
 	BuildingMenu->SetVisibility(ESlateVisibility::Collapsed);
 		
@@ -346,6 +343,11 @@ void UBuilderComponent::OnConfirmButtonClicked(const FPointerEvent& MouseEvent)
 	
 	BuildingMenu->SetCancelButtonVisibility(ESlateVisibility::Collapsed);
 	BuildingMenu->SetConfirmButtonVisibility(ESlateVisibility::Collapsed);
+}
+
+void UBuilderComponent::OnExitButtonClicked(const FPointerEvent& MouseEvent)
+{
+	EndBuilding();
 }
 
 void UBuilderComponent::RotateSlice(float InputValue)
