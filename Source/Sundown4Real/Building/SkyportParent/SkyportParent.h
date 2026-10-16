@@ -6,6 +6,7 @@
 #include "GameFramework/Actor.h"
 #include "SkyportParent.generated.h"
 
+class ASkyGameMode;
 class AElevator;
 class USpringArmComponent;
 class UCameraComponent;
@@ -21,6 +22,8 @@ public:
 	// Sets default values for this actor's properties
 	ASkyportParent();
 	
+	virtual void Tick(float DeltaSeconds) override;
+	
 	void CreateInitialSlices(USliceDataAsset* SliceDataAsset, FVector ShipLocation);
 	
 	ABaseSkyportSlice* SwapSlice(int Index, USliceDataAsset* SliceDataAsset, float Rotation);
@@ -31,6 +34,7 @@ public:
 	
 	void SnapSlice(ABaseSkyportSlice* Slice);
 	void RefreshSlicePositions(int IndexOfSliceToStartAt);
+	void RecalculateStats();
 	
 	void SetCameraLocation();
 	void RotateCamera(FVector2D Rotation);
@@ -45,8 +49,11 @@ protected:
 
 private:
 	
+	TTuple<float, float> GetSkyportHeight();
+	
 	ABaseSkyportSlice* SpawnSlice(USliceDataAsset* SliceDataAsset);
 	
+	TWeakObjectPtr<ASkyGameMode> SkyGameMode;
 	TArray<TObjectPtr<ABaseSkyportSlice>> Slices;
 	
 	UPROPERTY(EditAnywhere)
@@ -65,6 +72,23 @@ private:
 	USliceDataAsset* DefaultBaseDataAsset;
 	UPROPERTY(EditAnywhere, Category = "Building")
 	TSubclassOf<AElevator> ElevatorClass;
+	
+	UPROPERTY(EditAnywhere, Category = "Building")
+	float MaxEnergyToEnergyGenMultiplyValue;
+	
+	UPROPERTY(EditDefaultsOnly, Category = "Building")
+	float VerticalPositionMultiplier;
+	UPROPERTY(EditDefaultsOnly, Category = "Building")
+	float HeightMultiplier;
+	
+	float CurrentEnergy;
+	float CurrentIntegrity;
+	
+	float MaxIntegrity;
+	float MaxEnergy;
+	float EnergyGeneration;
+	float Visibility;
+
 	
 	bool bAlreadyRotating { false };
 	FRotator RotationBeforeRotating;

@@ -14,7 +14,7 @@ class SUNDOWN4REAL_API USliceDataAsset : public UBuildingDataAsset
 public:
 	
 	float GetIntegrityModifier() const { return IntegrityModifier; }
-	float GetEnergyGenModifier() const { return EnergyGenModifier; }
+	float GetEnergyModifier() const { return EnergyModifier; }
 	float GetVisibilityModifier() const { return VisibilityModifier; }
 	
 private:
@@ -23,7 +23,7 @@ private:
 	float IntegrityModifier { 0 } ;
 	
 	UPROPERTY(EditAnywhere, Category = "Building")
-	float EnergyGenModifier { 0 } ;
+	float EnergyModifier { 0 } ;
 
 	UPROPERTY(EditAnywhere, Category = "Building")
 	float VisibilityModifier { 0 } ;

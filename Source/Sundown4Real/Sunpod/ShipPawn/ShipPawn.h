@@ -7,6 +7,7 @@
 #include "Interaction/InteractionInterface/InteractionInterface.h"
 #include "ShipPawn.generated.h"
 
+class ASkyGameMode;
 class ASkyportParent;
 class USliceDataAsset;
 class UGI_SkyInstance;
@@ -59,6 +60,9 @@ private:
 	
 	void StopShip();
 	void OnShipDocked();
+	void CalculateMovement();
+	void CalculateIfInBounds();
+	void CalculateEnergy();
 	virtual void Interact(UInteractorComponent* InteractInstigator) override;
 	virtual FString PickUpMessage() override { return PickupMessage; }
 	
@@ -73,6 +77,7 @@ private:
 	
 	TWeakObjectPtr<ASunsuitController> PlayerController;
 	TWeakObjectPtr<ACharacter> PlayerPawn;
+	TWeakObjectPtr<ASkyGameMode> SkyGameMode;
 	
 	float Rotation;
 	UPROPERTY(EditAnywhere, Category = "Rotation")
@@ -95,6 +100,17 @@ private:
 	float UndockingImpulse;
 	bool bShipDocked{ false };
 	FVector Impulse;
+	
+	bool bOutsideOfBounds;
+	
+	UPROPERTY(EditAnywhere, Category = "Ship")
+	float MaxEnergy;
+	UPROPERTY(EditAnywhere, Category = "Ship")
+	float EnergyDrainRate;
+	UPROPERTY(EditAnywhere, Category = "Ship")
+	float EnergyRecoupRate;
+	
+	float CurrentEnergy;
 	
 	UPROPERTY(EditAnywhere, Category = "Building")
 	TSubclassOf<ASkyportParent> SkyportClass;

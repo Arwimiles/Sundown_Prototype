@@ -8,6 +8,7 @@
 #include "Building/DataAssets/SliceDataAsset/SliceDataAsset.h"
 #include "Building/Elevator/Elevator/Elevator.h"
 #include "Building/Slices/BaseSlice/BaseSkyportSlice.h"
+#include "GameModes/SkyGameMode/SkyGameMode.h"
 
 
 // Sets default values
@@ -26,6 +27,13 @@ ASkyportParent::ASkyportParent()
 	SkyportCamera->SetupAttachment(SpringArmComponent);
 }
 
+void ASkyportParent::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+	
+	CurrentEnergy = CurrentEnergy - EnergyGeneration;
+}
+
 float ASkyportParent::GetSliceFloor(int Index)
 {
 	if (!Slices.IsValidIndex(Index)) return 0;
@@ -39,6 +47,20 @@ void ASkyportParent::BeginPlay()
 	Super::BeginPlay();
 	
 	SetActorRotation(FRotator(0,0,0));
+	SkyGameMode = Cast<ASkyGameMode>(GetWorld()->GetAuthGameMode());
+
+}
+
+TTuple<float, float> ASkyportParent::GetSkyportHeight()
+{
+	// returns the height as the key and the world position of the middle of the skyport as the value
+	
+	float TopOfSkyport = Slices[0]->GetTopSocketLocation().Z;
+	float BottomOfSkyport = Slices.Last()->GetBottomSocketLocation().Z;
+	
+	float MiddleOfSkyportPosition = (TopOfSkyport + BottomOfSkyport) / 2;
+	
+	return MakeTuple(TopOfSkyport - BottomOfSkyport, MiddleOfSkyportPosition);
 }
 
 void ASkyportParent::CreateInitialSlices(USliceDataAsset* DockingDataAsset, FVector ShipLocation)
@@ -63,6 +85,7 @@ void ASkyportParent::CreateInitialSlices(USliceDataAsset* DockingDataAsset, FVec
 	Elevator->SetActorLocation(DockingSlice->GetFloorSocketLocation());
 	Elevator->SetSkyportReference(this);
 	
+	RecalculateStats();
 	SetCameraLocation();
 }
 
@@ -129,18 +152,17 @@ void ASkyportParent::RefreshSlicePositions(int IndexOfSliceToStartAt)
 		SnapSlice(Slices[i]);
 	}
 	
+	RecalculateStats();
 	SetCameraLocation();
 }
 
 void ASkyportParent::SetCameraLocation()
 {
-	float TopOfSkyport = Slices[0]->GetTopSocketLocation().Z;
-	float BottomOfSkyport = Slices.Last()->GetBottomSocketLocation().Z;
-	float MiddleOfSkyport = (TopOfSkyport + BottomOfSkyport) / 2;
+	TTuple<float, float> SkyportHeight = GetSkyportHeight();
+
+	SpringArmComponent->SetWorldLocation(FVector3d(SpringArmComponent->GetComponentLocation().X, SpringArmComponent->GetComponentLocation().Y, (SkyportHeight.Value)));
 	
-	SpringArmComponent->SetWorldLocation(FVector3d(SpringArmComponent->GetComponentLocation().X, SpringArmComponent->GetComponentLocation().Y, (MiddleOfSkyport)));
-	
-	SpringArmComponent->TargetArmLength = (((TopOfSkyport - BottomOfSkyport) * CameraDistanceMultiplier) + CameraDistanceOffset) * GetActorScale().X;
+	SpringArmComponent->TargetArmLength = (((SkyportHeight.Key) * CameraDistanceMultiplier) + CameraDistanceOffset) * GetActorScale().X;
 }
 
 void ASkyportParent::RotateCamera(FVector2D Rotation)
@@ -168,4 +190,36 @@ ABaseSkyportSlice* ASkyportParent::SpawnSlice(USliceDataAsset* SliceDataAsset)
 	ABaseSkyportSlice* NewSlice = GetWorld()->SpawnActor<ABaseSkyportSlice>(SliceDataAsset->GetItemManifest().GetActorClass(), GetActorTransform());
 	NewSlice->AttachToActor(this, FAttachmentTransformRules(EAttachmentRule::KeepRelative, false));
 	return NewSlice;
+}
+
+void ASkyportParent::RecalculateStats()
+{
+	if (!SkyGameMode.IsValid()) return;
+	
+	float NewMaxIntegrity = 0;
+	float NewMaxEnergy = 0;
+	float NewEnergyGeneration = 0;
+	float NewVisibility = 0;
+	
+	for (auto& Slice : Slices)
+	{
+		NewMaxIntegrity = NewMaxIntegrity + Slice->GetSliceDataAsset()->GetIntegrityModifier();
+		NewMaxEnergy = NewMaxEnergy + Slice->GetSliceDataAsset()->GetEnergyModifier();
+		NewEnergyGeneration = NewEnergyGeneration + (Slice->GetSliceDataAsset()->GetEnergyModifier() * MaxEnergyToEnergyGenMultiplyValue);
+		NewVisibility = NewVisibility + Slice->GetSliceDataAsset()->GetVisibilityModifier();
+	}
+	
+	float VerticalPositionMultiply = FMath::GetMappedRangeValueClamped(FVector2D(SkyGameMode->GetSkyFloor(), SkyGameMode->GetSkyCeiling()), FVector2D(1, VerticalPositionMultiplier), GetActorLocation().Z);
+	float HeightPositionMultiply =  FMath::GetMappedRangeValueClamped(FVector2D(0, SkyGameMode->GetSkyCeiling() + SkyGameMode->GetSkyFloor()), FVector2D(1, HeightMultiplier), GetSkyportHeight().Key);
+	
+	NewVisibility = NewVisibility * VerticalPositionMultiply * HeightPositionMultiply;
+	NewEnergyGeneration = NewEnergyGeneration * VerticalPositionMultiply;
+	
+	// TODO: EnergyGeneration will later have to calculate the energy drain from external structures and calculate if slices are placed underneath spacers
+	
+	MaxIntegrity = NewMaxIntegrity;
+	MaxEnergy = NewMaxEnergy;
+	EnergyGeneration = NewEnergyGeneration;
+	Visibility = NewVisibility;
+	
 }

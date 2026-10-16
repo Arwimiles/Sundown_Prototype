@@ -6,6 +6,7 @@
 #include "Building/SkyportParent/SkyportParent.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "GameModes/SkyGameMode/SkyGameMode.h"
 #include "Interaction/Component/InteractorComponent.h"
 #include "Player/PlayerController/SunsuitController.h"
 #include "Saving/SkyInstance.h"
@@ -30,6 +31,7 @@ void AShipPawn::BeginPlay()
 	Super::BeginPlay();
 	
 	SkyInstance = Cast<UGI_SkyInstance>(GetGameInstance());
+	SkyGameMode = Cast<ASkyGameMode>(GetWorld()->GetAuthGameMode());
 	
 }
 
@@ -37,6 +39,15 @@ void AShipPawn::BeginPlay()
 void AShipPawn::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
+	
+	CalculateMovement();
+	CalculateEnergy();
+}
+
+void AShipPawn::CalculateMovement()
+{
+	// If we are not moving, don't calculate anything
+	if (Rotation == 0 && VerticalMovement == 0 && ForwardMovement == 0 && Impulse == FVector(0,0,0)) return;
 	
 	Rotation = FMath::Lerp(Rotation, 0, Rotation_DeccelerationRate);
 	FRotator Rotator(0, Rotation, 0);
@@ -50,8 +61,40 @@ void AShipPawn::Tick(float DeltaTime)
 	Impulse = FMath::Lerp(Impulse, FVector(0,0,0), Movement_DeccelerationRate);
 	AddActorLocalOffset(Impulse);
 	
+	CalculateIfInBounds();
+	
 	if (!IsValid(SkyInstance)) return;
 	SkyInstance->ShipLocation = GetActorLocation();
+}
+
+void AShipPawn::CalculateIfInBounds()
+{
+	if (!SkyGameMode.IsValid()) return;
+	
+	if (GetActorLocation().Z > SkyGameMode->GetSkyCeiling() || GetActorLocation().Z < SkyGameMode->GetSkyFloor())
+	{
+		bOutsideOfBounds = true;
+	}
+	else
+	{
+		bOutsideOfBounds = false;
+	}
+}
+
+void AShipPawn::CalculateEnergy()
+{
+	
+	if (bOutsideOfBounds == true)
+	{
+		CurrentEnergy = FMath::Clamp(CurrentEnergy - EnergyDrainRate, 0, MaxEnergy);
+	}
+	else
+	{
+		CurrentEnergy = FMath::Clamp(CurrentEnergy + EnergyRecoupRate, 0, MaxEnergy);
+	}
+	
+	GEngine->AddOnScreenDebugMessage(-1, .1f, FColor::Green, FString::SanitizeFloat(CurrentEnergy));	
+	
 }
 
 // Called to bind functionality to input
@@ -167,6 +210,8 @@ void AShipPawn::OnShipDocked()
 	StopShip();
 	bShipDocked = true;
 }
+
+
 
 void AShipPawn::UnDockShip()
 {
