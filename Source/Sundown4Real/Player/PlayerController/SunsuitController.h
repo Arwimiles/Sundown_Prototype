@@ -47,7 +47,6 @@ public:
 	void ActivateUI();
 	void DeactivateUI();
 	
-	void PossessPlayer();
 	void PossessPlayer(APawn* Player);
 	void PossessShip(APawn* Ship);
 
@@ -67,8 +66,6 @@ private:
 	TWeakObjectPtr<UInv_PlayerInventoryComponent> InventoryComponent;
 	
 	TWeakObjectPtr<UInv_ToolComponent> ToolComponent;
-	
-	TWeakObjectPtr<ACharacter> PlayerPawn;
 	
 	UPROPERTY(EditDefaultsOnly, Category = "Inventory")
 	TArray<TObjectPtr<UInputMappingContext>> DefaultIMCs;

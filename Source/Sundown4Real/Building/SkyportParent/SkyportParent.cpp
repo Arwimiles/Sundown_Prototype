@@ -49,7 +49,7 @@ void ASkyportParent::CreateInitialSlices(USliceDataAsset* DockingDataAsset, FVec
 	Slices.Add(DockingSlice);
 	
 	// Align the skyport to the ship before doing anything else
-	float AlignedZ = ShipLocation.Z - DockingSlice->GetDockSocketLocation().Z;
+	float AlignedZ = ShipLocation.Z + (ShipLocation.Z - DockingSlice->GetDockSocketLocation().Z);
 	SetActorLocation(FVector(ShipLocation.X, ShipLocation.Y, AlignedZ));
 	
 	ABaseSkyportSlice* BaseSlice = SpawnSlice(DefaultBaseDataAsset);

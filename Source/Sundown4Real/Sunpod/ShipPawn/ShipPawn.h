@@ -36,19 +36,29 @@ public:
 	void TurnShip(float ActionValue);
 	
 	UFUNCTION(BlueprintCallable)
-	void MoveShip(float ActionValue);
+	void MoveShipForward(float ActionValue);
+	
+	UFUNCTION(BlueprintCallable)
+	void MoveShipVertical(float ActionValue);
 	
 	UFUNCTION(BlueprintCallable)
 	void ExitShip();
+	
+	UFUNCTION(BlueprintCallable)
+	void UnDockShip();
 	
 	UFUNCTION(BlueprintCallable)
 	void AddImpulse(FVector ImpulseToAdd);
 	
 	UFUNCTION()
 	void CreateSkyport(USliceDataAsset* DockingDataAsset);
+	
+	void DockShip(FVector DockingLocation);
 
 private:
 	
+	void StopShip();
+	void OnShipDocked();
 	virtual void Interact(UInteractorComponent* InteractInstigator) override;
 	virtual FString PickUpMessage() override { return PickupMessage; }
 	
@@ -62,6 +72,7 @@ private:
 	TObjectPtr<UStaticMeshComponent> SliceMesh = nullptr;
 	
 	TWeakObjectPtr<ASunsuitController> PlayerController;
+	TWeakObjectPtr<ACharacter> PlayerPawn;
 	
 	float Rotation;
 	UPROPERTY(EditAnywhere, Category = "Rotation")
@@ -71,7 +82,8 @@ private:
 	UPROPERTY(EditAnywhere, Category = "Rotation")
 	float Rotation_DeccelerationRate;
 	
-	float Movement;
+	float ForwardMovement;
+	float VerticalMovement;
 	UPROPERTY(EditAnywhere, Category = "Movement")
 	float Movement_AccelerationRate;
 	UPROPERTY(EditAnywhere, Category = "Movement")
@@ -79,13 +91,13 @@ private:
 	UPROPERTY(EditAnywhere, Category = "Movement")
 	float Movement_MaxSpeed;
 	
+	UPROPERTY(EditAnywhere, Category = "Movement")
+	float UndockingImpulse;
+	bool bShipDocked{ false };
 	FVector Impulse;
 	
 	UPROPERTY(EditAnywhere, Category = "Building")
 	TSubclassOf<ASkyportParent> SkyportClass;
-	
-	UPROPERTY(EditDefaultsOnly, Category = "Building")
-	FName SkyportSpawnSocketName;
 	
 	UPROPERTY(EditAnywhere, Category = "Building")
 	float SkyportSize;

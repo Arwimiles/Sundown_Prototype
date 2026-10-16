@@ -5,14 +5,11 @@
 
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
-#include "Components/CanvasPanel.h"
 #include "Engine/Engine.h"
 #include "Engine/GameViewportClient.h"
-#include "GameFramework/Character.h"
 #include "Inventory/InventoryManagement/Components/PlayerInventoryComponent/Inv_PlayerInventoryComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "Inventory/AttachmentManagement/Components/ToolComponent/Inv_ToolComponent.h"
-#include "Inventory/Widgets/ItemDescription/InventoryItemDescription/Inv_InventoryItemDescription.h"
 #include "UI/PlayerBars/PlayerBarsWidget.h"
 #include "UI/HUDWidget/HUDWidget.h"
 #include "UI/PauseMenu/PauseMenu.h"
@@ -149,15 +146,6 @@ UUserWidget* ASunsuitController::GetVisibleCursorWidget()
 		VisibleCursorWidget = CreateWidget<UUserWidget>(this, VisibleCursorWidgetClass);
 	}
 	return VisibleCursorWidget;
-}
-
-void ASunsuitController::PossessPlayer()
-{
-	if (!PlayerPawn.IsValid()) return;
-	Possess(PlayerPawn.Get());
-
-	SetReceivingPlayerInput(true);
-	SetReceivingShipInput(false);
 }
 
 void ASunsuitController::PossessPlayer(APawn* PPawn)

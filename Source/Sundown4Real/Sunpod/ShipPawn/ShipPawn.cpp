@@ -5,6 +5,7 @@
 
 #include "Building/SkyportParent/SkyportParent.h"
 #include "GameFramework/Character.h"
+#include "GameFramework/CharacterMovementComponent.h"
 #include "Interaction/Component/InteractorComponent.h"
 #include "Player/PlayerController/SunsuitController.h"
 #include "Saving/SkyInstance.h"
@@ -16,7 +17,11 @@ AShipPawn::AShipPawn()
 	// Set this pawn to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
 	PrimaryActorTick.bCanEverTick = true;
 	
+	USceneComponent* RootSceneComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root Component"));
+	SetRootComponent(RootSceneComponent);
+	
 	SliceMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Ship Mesh"));
+	SliceMesh->SetupAttachment(RootComponent);
 }
 
 // Called when the game starts or when spawned
@@ -37,8 +42,9 @@ void AShipPawn::Tick(float DeltaTime)
 	FRotator Rotator(0, Rotation, 0);
 	AddActorLocalRotation(Rotator);
 	
-	Movement = FMath::Lerp(Movement, 0, Movement_DeccelerationRate);
-	FVector Position = GetActorRotation().Vector().ForwardVector * Movement;
+	ForwardMovement = FMath::Lerp(ForwardMovement, 0, Movement_DeccelerationRate);
+	VerticalMovement = FMath::Lerp(VerticalMovement, 0, Movement_DeccelerationRate);
+	FVector Position = (GetActorRotation().Vector().ForwardVector * ForwardMovement) + (FVector(0,0,VerticalMovement));
 	AddActorLocalOffset(Position);
 	
 	Impulse = FMath::Lerp(Impulse, FVector(0,0,0), Movement_DeccelerationRate);
@@ -59,11 +65,28 @@ void AShipPawn::Interact(UInteractorComponent* InteractInstigator)
 	PlayerController = Cast<ASunsuitController>(InteractInstigator->GetPlayerController());
 	if (!PlayerController.IsValid()) return;
 	
+	PlayerPawn = PlayerController->GetCharacter();
+	PlayerPawn->SetActorHiddenInGame(true);
+	PlayerPawn->SetActorEnableCollision(false);
+	PlayerPawn->AttachToComponent(SliceMesh, FAttachmentTransformRules(EAttachmentRule::KeepWorld, true));
+	PlayerPawn->GetCharacterMovement()->DisableMovement();
 	PlayerController->PossessShip(this);
+}
+
+void AShipPawn::ExitShip()
+{
+	if (!PlayerController.IsValid()) return;
+	PlayerController->PossessPlayer(PlayerPawn.Get());
+	PlayerPawn->SetActorEnableCollision(true);
+	PlayerPawn->SetActorHiddenInGame(false);
+	PlayerController = nullptr;
+	PlayerPawn = nullptr;
 }
 
 void AShipPawn::TurnShip(float ActionValue)
 {
+	if (bShipDocked == true) return;
+
 	if (ActionValue >= 0)
 	{
 		float UnClampedRotation = Rotation + Rotation_AccelerationRate;
@@ -76,24 +99,36 @@ void AShipPawn::TurnShip(float ActionValue)
 	}
 }
 
-void AShipPawn::MoveShip(float ActionValue)
+void AShipPawn::MoveShipForward(float ActionValue)
 {
+	if (bShipDocked == true) return;
+	
 	if (ActionValue >= 0)
 	{
-		float UnClampedMovement = Movement + Movement_AccelerationRate;
-		Movement = FMath::Clamp(UnClampedMovement, Movement_MaxSpeed * -1, Movement_MaxSpeed);
+		float UnClampedMovement = ForwardMovement + Movement_AccelerationRate;
+		ForwardMovement = FMath::Clamp(UnClampedMovement, Movement_MaxSpeed * -1, Movement_MaxSpeed);
 	}
 	else
 	{
-		float UnClampedMovement = Movement - Movement_AccelerationRate;
-		Movement = FMath::Clamp(UnClampedMovement, Movement_MaxSpeed * -1, Movement_MaxSpeed);
+		float UnClampedMovement = ForwardMovement - Movement_AccelerationRate;
+		ForwardMovement = FMath::Clamp(UnClampedMovement, Movement_MaxSpeed * -1, Movement_MaxSpeed);
 	}
 }
 
-void AShipPawn::ExitShip()
+void AShipPawn::MoveShipVertical(float ActionValue)
 {
-	if (!PlayerController.IsValid()) return;
-	PlayerController->PossessPlayer();
+	if (bShipDocked == true) return;
+
+	if (ActionValue >= 0)
+	{
+		float UnClampedMovement = VerticalMovement + Movement_AccelerationRate;
+		VerticalMovement = FMath::Clamp(UnClampedMovement, Movement_MaxSpeed * -1, Movement_MaxSpeed);
+	}
+	else
+	{
+		float UnClampedMovement = VerticalMovement - Movement_AccelerationRate;
+		VerticalMovement = FMath::Clamp(UnClampedMovement, Movement_MaxSpeed * -1, Movement_MaxSpeed);
+	}
 }
 
 void AShipPawn::AddImpulse(FVector ImpulseToAdd)
@@ -104,6 +139,8 @@ void AShipPawn::AddImpulse(FVector ImpulseToAdd)
 
 void AShipPawn::CreateSkyport(USliceDataAsset* DockingDataAsset)
 {
+	OnShipDocked();
+	
 	FVector SkyportLocation = GetActorLocation();
 	FRotator SkyportRotation = FRotator(0, GetActorRotation().Yaw, 0);
 	FVector SkyportScale = FVector(SkyportSize);
@@ -112,8 +149,37 @@ void AShipPawn::CreateSkyport(USliceDataAsset* DockingDataAsset)
 	
 	ASkyportParent* Skyport = GetWorld()->SpawnActor<ASkyportParent>(SkyportClass, Transform);
 	
-	// Grab the sunpod's center socket so the skyport can align itself to it
-	FVector ShipCenterLocation = SliceMesh->GetSocketTransform(SkyportSpawnSocketName).GetLocation();
+	Skyport->CreateInitialSlices(DockingDataAsset, GetActorLocation());
+}
+
+void AShipPawn::DockShip(FVector DockingLocation)
+{
+	if (bShipDocked == true) return;
 	
-	Skyport->CreateInitialSlices(DockingDataAsset, ShipCenterLocation);
+	StopShip();
+	SetActorLocation(DockingLocation);
+	
+	bShipDocked = true;
+}
+
+void AShipPawn::OnShipDocked()
+{
+	StopShip();
+	bShipDocked = true;
+}
+
+void AShipPawn::UnDockShip()
+{
+	if (bShipDocked == false) return;
+	
+	bShipDocked = false;
+	AddImpulse(FVector(0,0,UndockingImpulse));
+}
+
+void AShipPawn::StopShip()
+{
+	ForwardMovement = 0;
+	VerticalMovement = 0;
+	Rotation = 0;
+	Impulse = FVector(0,0,0);
 }
