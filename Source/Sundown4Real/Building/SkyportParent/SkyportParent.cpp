@@ -15,7 +15,7 @@
 ASkyportParent::ASkyportParent()
 {
 	// Set this actor to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
-	PrimaryActorTick.bCanEverTick = false;
+	PrimaryActorTick.bCanEverTick = true;
 
 	USceneComponent* RootSceneComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root Component"));
 	SetRootComponent(RootSceneComponent);
@@ -32,6 +32,11 @@ void ASkyportParent::Tick(float DeltaSeconds)
 	Super::Tick(DeltaSeconds);
 	
 	CurrentEnergy = CurrentEnergy - EnergyGeneration;
+	
+	if (Slices[0]->GetClass()->ImplementsInterface(USliceInterface::StaticClass()))
+	{
+		Execute_UpdateStats(Slices[0], CurrentIntegrity, CurrentEnergy, Visibility);
+	}
 }
 
 float ASkyportParent::GetSliceFloor(int Index)
@@ -222,4 +227,8 @@ void ASkyportParent::RecalculateStats()
 	EnergyGeneration = NewEnergyGeneration;
 	Visibility = NewVisibility;
 	
+	if (Slices[0]->GetClass()->ImplementsInterface(USliceInterface::StaticClass()))
+	{
+		Execute_UpdateStatMaxes(Slices[0], MaxEnergy, MaxIntegrity);
+	}
 }

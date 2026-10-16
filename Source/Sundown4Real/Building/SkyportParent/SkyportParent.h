@@ -3,6 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Building/Interfaces/SliceInterface/SliceInterface.h"
 #include "GameFramework/Actor.h"
 #include "SkyportParent.generated.h"
 
@@ -14,7 +15,7 @@ class ABaseSkyportSlice;
 class USliceDataAsset;
 
 UCLASS()
-class SUNDOWN4REAL_API ASkyportParent : public AActor
+class SUNDOWN4REAL_API ASkyportParent : public AActor, public ISliceInterface
 {
 	GENERATED_BODY()
 

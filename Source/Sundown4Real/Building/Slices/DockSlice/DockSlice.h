@@ -3,13 +3,14 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Building/Interfaces/SliceInterface/SliceInterface.h"
 #include "Building/Slices/BaseSlice/BaseSkyportSlice.h"
 #include "DockSlice.generated.h"
 
 class UCapsuleComponent;
 
 UCLASS()
-class SUNDOWN4REAL_API ADockSlice : public ABaseSkyportSlice
+class SUNDOWN4REAL_API ADockSlice : public ABaseSkyportSlice, public ISliceInterface
 {
 	GENERATED_BODY()
 
@@ -25,6 +26,9 @@ protected:
 	virtual void BeginPlay() override;
 	
 private:
+	
+	virtual void UpdateStatMaxes_Implementation(float MaxEnergy, float MaxIntegrity) override;
+	virtual void UpdateStats_Implementation(float Integrity, float Energy, float Visibility) override;
 	
 	UPROPERTY(EditAnywhere)
 	TObjectPtr<UCapsuleComponent> DockingOverlap = nullptr;

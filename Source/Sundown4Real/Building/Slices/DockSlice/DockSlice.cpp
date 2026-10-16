@@ -26,6 +26,34 @@ void ADockSlice::BeginPlay()
 	DockingOverlap->OnComponentBeginOverlap.AddDynamic(this, &ThisClass::OnDockingOverlapBegin);
 }
 
+void ADockSlice::UpdateStats_Implementation(float Integrity, float Energy, float Visibility)
+{
+	TArray<AActor*> AttachedActors;
+	GetAttachedActors(AttachedActors, true, true);
+	
+	for (auto& AActor : AttachedActors)
+	{
+		if (AActor->GetClass()->ImplementsInterface(USliceInterface::StaticClass()))
+		{
+			Execute_UpdateStats(AActor, Integrity, Energy, Visibility);
+		}
+	}
+}
+
+void ADockSlice::UpdateStatMaxes_Implementation(float MaxEnergy, float MaxIntegrity)
+{
+	TArray<AActor*> AttachedActors;
+	GetAttachedActors(AttachedActors, true, true);
+	
+	for (auto& AActor : AttachedActors)
+	{
+		if (AActor->GetClass()->ImplementsInterface(USliceInterface::StaticClass()))
+		{
+			Execute_UpdateStatMaxes(AActor, MaxEnergy, MaxIntegrity);
+		}
+	}
+}
+
 void ADockSlice::OnDockingOverlapBegin(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult & SweepResult)
 {
 	AShipPawn* Ship = Cast<AShipPawn>(OtherActor);
