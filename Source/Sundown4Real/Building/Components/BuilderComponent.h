@@ -65,12 +65,16 @@ private:
 	
 	UFUNCTION()
 	void OnCancelButtonClicked(const FPointerEvent& MouseEvent);
-	
+	void CollapseButtons();
+
 	UFUNCTION()
 	void OnConfirmButtonClicked(const FPointerEvent& MouseEvent);
 	
 	UFUNCTION()
 	void OnExitButtonClicked(const FPointerEvent& MouseEvent);
+		
+	UFUNCTION()
+	void OnDeconstructButtonClicked(const FPointerEvent& MouseEvent);
 	
 	UFUNCTION()
 	void OnMouseDragStarted();

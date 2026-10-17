@@ -4,21 +4,21 @@
 
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
-#include "CancelButton.generated.h"
+#include "SkyportBuilderButton.generated.h"
 
-DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FCancelButonClicked, const FPointerEvent&, MouseEvent);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FSkyportButtonClicked, const FPointerEvent&, MouseEvent);
 
 UCLASS()
-class SUNDOWN4REAL_API UCancelButton : public UUserWidget
+class SUNDOWN4REAL_API USkyportBuilderButton : public UUserWidget
 {
 	GENERATED_BODY()
 	
 public:
 	
-	FCancelButonClicked CancelButonClicked;
+	FSkyportButtonClicked SkyportButtonClicked;
 	
 private:
 	
 	virtual FReply NativeOnMouseButtonDown(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent) override;
-	
+
 };

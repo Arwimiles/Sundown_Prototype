@@ -5,7 +5,7 @@
 #include "CoreMinimal.h"
 #include "StructUtils/InstancedStruct.h"
 #include "UObject/Class.h"
-#include "CraftingStruct.generated.h"
+#include "CraftingMenuStruct.generated.h"
 
 
 class UInv_CraftedItemDataAsset;

@@ -8,6 +8,7 @@
 #include "Inv_PlayerInventoryComponent.generated.h"
 
 
+struct FRecipeEntryResultStruct;
 class USliceDataAsset;
 class USkyportCreatorMenu;
 class UInv_Hotbar;
@@ -54,6 +55,7 @@ public:
 	
 	void SelectHotbarSlot(int32 HotbarIndex);
 	void DetermineHotbarSlotAction(int32 HotbarIndex, const UInv_HotbarSlot* HotbarSlot);
+	TTuple<bool,TArray<FRecipeEntryResultStruct>> QueryRecipe(TMap<UInv_ItemDataAsset*, int32> Recipe);
 	
 	virtual void OnSlottedItemMouseUp(int32 GridIndex, const FPointerEvent& InMouseEvent) override;
 	virtual void RemoveItemFromEntry(UInv_InventoryItem* Item) override;

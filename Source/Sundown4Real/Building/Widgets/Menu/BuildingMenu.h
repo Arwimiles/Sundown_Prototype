@@ -8,8 +8,7 @@
 
 class UCanvasPanel;
 class USlider;
-class UConfirmButton;
-class UCancelButton;
+class USkyportBuilderButton;
 class USliceMenuSlot;
 class UVerticalBox;
 class UScrollBox;
@@ -40,11 +39,13 @@ public:
 	void ClearSkyportSliceVerticalBox();
 	void SetMenuType(ESliceMenuType MenuType);
 	
-	UCancelButton* GetCancelButton() const { return CancelButton; }
-	UConfirmButton* GetConfirmButton() const { return ConfirmButton; }
-	UCancelButton* GetExitButton() const { return ExitButton; }
+	USkyportBuilderButton* GetCancelButton() const { return CancelButton; }
+	USkyportBuilderButton* GetConfirmButton() const { return ConfirmButton; }
+	USkyportBuilderButton* GetExitButton() const { return ExitButton; }
+	USkyportBuilderButton* GetDeconstructButton() const { return DeconstructButton; }
 	void SetCancelButtonVisibility(ESlateVisibility SlateVisibility);
 	void SetConfirmButtonVisibility(ESlateVisibility SlateVisibility);
+	void SetDeconstructButtonVisibility(ESlateVisibility SlateVisibility);
 	
 	UCanvasPanel* GetCanvasPanel() const { return CanvasPanel; }
 	
@@ -54,13 +55,16 @@ public:
 private:
 	
 	UPROPERTY(meta = (BindWidget))
-	TObjectPtr<UCancelButton> CancelButton;
+	TObjectPtr<USkyportBuilderButton> CancelButton;
 	
 	UPROPERTY(meta = (BindWidget))
-	TObjectPtr<UConfirmButton> ConfirmButton;
+	TObjectPtr<USkyportBuilderButton> ConfirmButton;
 	
 	UPROPERTY(meta = (BindWidget))
-	TObjectPtr<UCancelButton> ExitButton;
+	TObjectPtr<USkyportBuilderButton> DeconstructButton;
+	
+	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<USkyportBuilderButton> ExitButton;
 	
 	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UScrollBox> ScrollBox_MainSlices;

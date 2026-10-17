@@ -150,6 +150,39 @@ bool UInv_InventoryComponent::TryAddItemFromAsset(UInv_ItemDataAsset* ItemDataAs
 	return true;
 }
 
+bool UInv_InventoryComponent::TryAddRecipe(TMap<UInv_ItemDataAsset*, int32> Recipe)
+{
+	bool bInventoryHasRoomForItems = true;
+	TArray<UInv_ItemDataAsset*> ItemsAttemptedToAdd;
+	for (auto& RecipeEntry : Recipe)
+	{
+		for (int i = 0; i < RecipeEntry.Value; i++)
+		{
+			bool bSuccessFullyAddedItem = TryAddItemFromAsset(RecipeEntry.Key);
+			if (bSuccessFullyAddedItem == false)
+			{
+				bInventoryHasRoomForItems = false;
+				
+				for (auto& ItemAttemptedToAdd : ItemsAttemptedToAdd)
+				{
+					UInv_InventoryItem* FoundItem = InventoryList.FindFirstItemByType(ItemAttemptedToAdd->GetItemManifest().GetItemType());
+					RemoveItemFromEntry(FoundItem);
+				}
+				
+				RefreshInventory();
+				
+				break;
+			}
+			else
+			{
+				ItemsAttemptedToAdd.Add(RecipeEntry.Key);
+			}
+		}
+	}
+	
+	return bInventoryHasRoomForItems;
+}
+
 void UInv_InventoryComponent::OnInventorySlottedItemHovered(UInv_InventoryItem* Item)
 {
 	const auto& Manifest = Item->GetItemManifest();

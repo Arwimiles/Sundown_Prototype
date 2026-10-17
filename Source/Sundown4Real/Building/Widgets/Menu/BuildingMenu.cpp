@@ -5,8 +5,7 @@
 
 #include "Components/ScrollBox.h"
 #include "Components/VerticalBox.h"
-#include "Building/Widgets/CancelButton/CancelButton.h"
-#include "Building/Widgets/ConfirmButton/ConfirmButton.h"
+#include "Building/Widgets/SkyportBuilderButton/SkyportBuilderButton.h"
 #include "Building/Widgets/SliceMenuSlot/SliceMenuSlot.h"
 
 void UBuildingMenu::NativeOnInitialized()
@@ -16,6 +15,7 @@ void UBuildingMenu::NativeOnInitialized()
 	SetMenuType(Closed);
 	CancelButton->SetVisibility(ESlateVisibility::Collapsed);
 	ConfirmButton->SetVisibility(ESlateVisibility::Collapsed);
+	DeconstructButton->SetVisibility(ESlateVisibility::Collapsed);
 }
 
 FReply UBuildingMenu::NativeOnMouseButtonDown(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent)
@@ -77,4 +77,9 @@ void UBuildingMenu::SetCancelButtonVisibility(ESlateVisibility SlateVisibility)
 void UBuildingMenu::SetConfirmButtonVisibility(ESlateVisibility SlateVisibility)
 {
 	ConfirmButton->SetVisibility(SlateVisibility);
+}
+
+void UBuildingMenu::SetDeconstructButtonVisibility(ESlateVisibility SlateVisibility)
+{
+	DeconstructButton->SetVisibility(SlateVisibility);
 }

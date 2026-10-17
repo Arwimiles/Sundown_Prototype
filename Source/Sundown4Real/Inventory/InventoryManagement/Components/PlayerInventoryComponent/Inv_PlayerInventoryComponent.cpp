@@ -30,6 +30,7 @@
 #include "Inventory/Widgets/Inventory/Spatial/PlayerSpatialInventory/Inv_PlayerMenu.h"
 #include "Inventory/Widgets/ItemDescription/DescriptionInput/Inv_DescriptionInput.h"
 #include "Inventory/Widgets/ItemDescription/InventoryItemDescription/Inv_InventoryItemDescription.h"
+#include "Inventory/Crafting/Structs/RecipeEntryResultStruct/RecipeEntryResultStruct.h"
 
 
 // Sets default values for this component's properties
@@ -690,6 +691,43 @@ void UInv_PlayerInventoryComponent::DetermineHotbarSlotAction(int32 HotbarIndex,
 			return;
 		}
 	}
+}
+
+TTuple<bool, TArray<FRecipeEntryResultStruct>> UInv_PlayerInventoryComponent::QueryRecipe(TMap<UInv_ItemDataAsset*, int32> Recipe)
+{
+	// Intakes a recipe and returns two things
+	// 1. A bool that simply says if we have enough items or not 
+	// 2. A map containing an array of all InventoryItems needed to craft the thing and an int which says how much of each item we have in total
+
+	
+	bool bHaveEnoughItemsForRecipe = true;
+	TArray<FRecipeEntryResultStruct> RecipeEntriesResults;
+	
+	for (const auto & RecipeEntry : Recipe)
+	{
+		FRecipeEntryResultStruct RecipeEntryResultStruct;
+		
+		TArray<UInv_InventoryItem*> PotentialRecipeItems = GetItemsOfType(RecipeEntry.Key->GetItemManifest().GetItemType());
+		
+		RecipeEntryResultStruct.TotalAmountOfItem = PotentialRecipeItems.Num();
+		
+		if (PotentialRecipeItems.Num() < RecipeEntry.Value)
+		{
+			bHaveEnoughItemsForRecipe = false;
+		}
+		else
+		{
+			for (int i = 0; i < RecipeEntry.Value; i++)
+            {
+            	RecipeEntryResultStruct.ItemsNeededForEntry.Add(PotentialRecipeItems[i]);
+            }
+		}
+		
+		RecipeEntriesResults.Add(RecipeEntryResultStruct);
+
+	}
+	
+	return MakeTuple(bHaveEnoughItemsForRecipe, RecipeEntriesResults);
 }
 
 void UInv_PlayerInventoryComponent::OpenToolCustomizerMenu()

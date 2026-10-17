@@ -8,12 +8,13 @@
 #include "Building/DataAssets/SliceDataAsset/SliceDataAsset.h"
 #include "Building/SkyportParent/SkyportParent.h"
 #include "Building/Slices/BaseSlice/BaseSkyportSlice.h"
-#include "Building/Widgets/CancelButton/CancelButton.h"
-#include "Building/Widgets/ConfirmButton/ConfirmButton.h"
 #include "Building/Widgets/InsertButton/InsertButton.h"
 #include "Building/Widgets/Menu/BuildingMenu.h"
+#include "Building/Widgets/SkyportBuilderButton/SkyportBuilderButton.h"
 #include "Building/Widgets/SkyportSliceSlot/SkyportSliceSlot.h"
 #include "Building/Widgets/SliceMenuSlot/SliceMenuSlot.h"
+#include "Inventory/InventoryManagement/Components/PlayerInventoryComponent/Inv_PlayerInventoryComponent.h"
+#include "Inventory/InventoryManagement/Utils/Inv_InventoryStatics.h"
 #include "Inventory/Items/Fragments/FragmentTags/Inv_FragmentTags.h"
 #include "Inventory/Items/Fragments/ItemFragment/Inv_ItemFragment.h"
 
@@ -50,24 +51,14 @@ void UBuilderComponent::BeginPlay()
 	ConstructBuildingMenu();
 	CreateSliceSlots();
 	
-	BuildingMenu->GetCancelButton()->CancelButonClicked.AddDynamic(this, &ThisClass::OnCancelButtonClicked);
-	BuildingMenu->GetConfirmButton()->ConfirmButtonClicked.AddDynamic(this, &ThisClass::OnConfirmButtonClicked);
-	BuildingMenu->GetExitButton()->CancelButonClicked.AddDynamic(this, &ThisClass::OnExitButtonClicked);
+	BuildingMenu->GetCancelButton()->SkyportButtonClicked.AddDynamic(this, &ThisClass::OnCancelButtonClicked);
+	BuildingMenu->GetConfirmButton()->SkyportButtonClicked.AddDynamic(this, &ThisClass::OnConfirmButtonClicked);
+	BuildingMenu->GetExitButton()->SkyportButtonClicked.AddDynamic(this, &ThisClass::OnExitButtonClicked);
+	BuildingMenu->GetDeconstructButton()->SkyportButtonClicked.AddDynamic(this, &ThisClass::OnDeconstructButtonClicked);
 	BuildingMenu->BuildingMenuMouseDown.AddDynamic(this, &ThisClass::OnMouseDragStarted);
 	BuildingMenu->BuildingMenuMouseUp.AddDynamic(this, &ThisClass::OnMouseDragEnded);
 }
 
-/*
-void UBuilderComponent::CreateSkyport()
-{
-	ASkyportParent* Skyport = GetWorld()->SpawnActor<ASkyportParent>(SkyportClass, GetOwner()->GetTransform());
-	Skyport->CreateInitialSlices(DockingPlatformAsset);
-	Skyport->AddBasePlatform(BasePlatformAsset);
-	OwningController->SetViewTarget(Skyport);
-	CurrentSkyport = Skyport;
-	RefreshSkyportSliceViewer();
-} 
-*/
 
 void UBuilderComponent::BeginBuilding(ASkyportParent* Skyport)
 {
@@ -132,6 +123,7 @@ void UBuilderComponent::RegisterSliceDataAssets()
 void UBuilderComponent::OnSkyportSliceSlotClicked(int Index, const FPointerEvent& MouseEvent)
 {
 	SkyportSliceSlotClicked(Index);
+	BuildingMenu->SetDeconstructButtonVisibility(ESlateVisibility::Visible);
 	BuildingMenu->SetMenuType(Main);
 }
 
@@ -318,31 +310,55 @@ void UBuilderComponent::OnCancelButtonClicked(const FPointerEvent& MouseEvent)
 	SelectedSkyportSliceIndex = INDEX_NONE;
 	UnselectEverything();
 	BuildingMenu->SetMenuType(Closed);
+	CollapseButtons();
+}
+
+void UBuilderComponent::CollapseButtons()
+{
 	BuildingMenu->SetCancelButtonVisibility(ESlateVisibility::Collapsed);
 	BuildingMenu->SetConfirmButtonVisibility(ESlateVisibility::Collapsed);
+	BuildingMenu->SetDeconstructButtonVisibility(ESlateVisibility::Collapsed);
 }
 
 void UBuilderComponent::OnConfirmButtonClicked(const FPointerEvent& MouseEvent)
 {
 	if (IsValid(PendingSlice))
 	{
-		PendingSlice->ConfirmPlacement();
-		PendingSlice = nullptr;
-		
 		if (bAreWeInserting)
 		{
+			PendingSlice->ConfirmPlacement();
+			PendingSlice = nullptr;
+			
 			RefreshSkyportSliceViewer();
 		}
 		else
 		{
-			SelectedSkyportSliceIndex = INDEX_NONE;
-			UnselectEverything();
-			BuildingMenu->SetMenuType(Closed);
+			// This means we are swapping
+			// We must check to see if we have enough resources and enough space for the items we are getting back in the players inventory
+			
+			UInv_PlayerInventoryComponent* InventoryComponent = UInv_InventoryStatics::GetPlayerInventoryComponent(OwningController.Get());
+			TMap<UInv_ItemDataAsset*, int32> Recipe = PendingSlice->GetSliceDataAsset()->GetRecipe();
+			
+			bool bInventoryHasRoomForItems = InventoryComponent->TryAddRecipe(Recipe);
+			
+			if (bInventoryHasRoomForItems == true)
+			{
+				PendingSlice->ConfirmPlacement();
+				PendingSlice = nullptr;
+				
+				SelectedSkyportSliceIndex = INDEX_NONE;
+                UnselectEverything();
+                BuildingMenu->SetMenuType(Closed);
+			}
+			else
+			{
+				return;
+			}
 		}
 	} 
 	
-	BuildingMenu->SetCancelButtonVisibility(ESlateVisibility::Collapsed);
-	BuildingMenu->SetConfirmButtonVisibility(ESlateVisibility::Collapsed);
+	CollapseButtons();
+	
 }
 
 void UBuilderComponent::OnExitButtonClicked(const FPointerEvent& MouseEvent)
@@ -350,8 +366,25 @@ void UBuilderComponent::OnExitButtonClicked(const FPointerEvent& MouseEvent)
 	EndBuilding();
 }
 
+void UBuilderComponent::OnDeconstructButtonClicked(const FPointerEvent& MouseEvent)
+{
+	UInv_PlayerInventoryComponent* InventoryComponent = UInv_InventoryStatics::GetPlayerInventoryComponent(OwningController.Get());
+	TMap<UInv_ItemDataAsset*, int32> Recipe = CurrentSkyport->GetSlices()[SelectedSkyportSliceIndex]->GetSliceDataAsset()->GetRecipe();
+			
+	bool bInventoryHasRoomForItems = InventoryComponent->TryAddRecipe(Recipe);
+	
+	if (bInventoryHasRoomForItems == true)
+	{
+		CurrentSkyport->RemoveSlice(CurrentSkyport->GetSlices()[SelectedSkyportSliceIndex]);
+		RefreshSkyportSliceViewer();
+		CollapseButtons();
+	}
+}
+
 void UBuilderComponent::RotateSlice(float InputValue)
 {
+	if (!IsValid(CurrentSkyport)) return;
+	
 	SliceRotation = SliceRotation + (45 * InputValue);
 	
 	if (SliceRotation < 0) SliceRotation = 360;

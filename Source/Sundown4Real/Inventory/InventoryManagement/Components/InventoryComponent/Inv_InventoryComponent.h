@@ -50,6 +50,7 @@ public:
 	bool TryAddItem(UInv_InventoryItem* InventoryItem);
 	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Inventory")
 	bool TryAddItemFromAsset(UInv_ItemDataAsset* ItemDataAsset);
+	bool TryAddRecipe(TMap<UInv_ItemDataAsset*, int32> Recipe);
 	
 	FInv_SlotAvailabilityResult HasRoomForItem(UInv_ItemDataAsset* ItemDataAsset);
 	FInv_SlotAvailabilityResult HasRoomForItem(const UInv_ItemComponent* ItemComponent);

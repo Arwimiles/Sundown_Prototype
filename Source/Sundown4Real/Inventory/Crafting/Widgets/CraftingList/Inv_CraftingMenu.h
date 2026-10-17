@@ -6,6 +6,7 @@
 #include "Blueprint/UserWidget.h"
 #include "Inv_CraftingMenu.generated.h"
 
+struct FRecipeEntryResultStruct;
 struct FCraftingStruct;
 class UInv_PlayerInventoryComponent;
 class UInv_CraftingItemDescription;
@@ -64,9 +65,6 @@ private:
 	UPROPERTY(EditAnywhere, Category = "Crafting")
 	TArray<TInstancedStruct<FCraftingStruct>> CraftingList;	
 	
-	bool CanCraftItem;
-                                      	
-	UPROPERTY()
-	TArray<UInv_InventoryItem*> AllItemsNeededToCraft;
+	TTuple<bool,TArray<FRecipeEntryResultStruct>> QueryRecipeResult;
 	
 };
