@@ -6,6 +6,8 @@
 #include "Inventory/Widgets/ItemDescription/ItemDescription/Inv_ItemDescription.h"
 #include "Inv_CraftingItemDescription.generated.h"
 
+struct FRecipeEntryResultStruct;
+class UInv_ItemDataAsset;
 class UInv_RecipeEntry;
 class UImage;
 class UHorizontalBox;
@@ -19,11 +21,12 @@ class SUNDOWN4REAL_API UInv_CraftingItemDescription : public UInv_ItemDescriptio
 	
 public:
 	
-	void ClearRecipeEntries();
-	void CreateRecipeEntry(int32 AmountOfItem, int32 AmountOfItemNeeded, FText ItemName, UTexture2D* ItemImage);
+	void AssimilateRecipe(TMap<UInv_ItemDataAsset*, int32> Recipe, TArray<FRecipeEntryResultStruct> RecipeEntryResultStructs);
 	
 private:
 	
+	void CreateRecipeEntry(int32 AmountOfItem, int32 AmountOfItemNeeded, FText ItemName, UTexture2D* ItemImage);
+
 	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UHorizontalBox> RecipeHorizontalBox;
 	

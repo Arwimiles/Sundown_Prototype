@@ -24,8 +24,8 @@ class SUNDOWN4REAL_API ISliceInterface
 public:
 	
 	UFUNCTION(BlueprintNativeEvent)
-	void UpdateStats(float Integrity, float Energy, float Visibility);
+	void UpdateStats(int32 Integrity, int32 Energy, int32 Visibility);
 	
 	UFUNCTION(BlueprintNativeEvent)
-	void UpdateStatMaxes(float MaxEnergy, float MaxIntegrity);
+	void UpdateStatMaxes(int32 MaxEnergy, int32 MaxIntegrity);
 };

@@ -70,9 +70,6 @@ public:
 	void AddRepSubObj(UObject* SubObj);
 	UInv_SpatialInventory* GetInventoryMenu() const { return Menu; }
 	
-	// Crafting functions
-	UFUNCTION(BlueprintCallable, Category = "Inventory")
-	TArray<UInv_InventoryItem*> GetItemsOfType(FGameplayTag QueryItemType);
 	virtual void RemoveItemFromEntry(UInv_InventoryItem* Item);
 	
 	FInventoryItemChange OnItemAdded;
@@ -126,6 +123,7 @@ protected:
 	void BindInventoryGridEvent();
 	bool InventoryHasSlottedItem(UInv_SlottedItem* SlottedItem);
 	bool CursorExitedCanvas(const FVector2D& CanvasPosition, const FVector2D& CanvasSize, const FVector2D& Location);
+	TArray<UInv_InventoryItem*> GetItemsOfType(FGameplayTag QueryItemType);
 
 	/**
 	* A less lightweight version of RefreshInventory that checks if there is room every time it adds an item

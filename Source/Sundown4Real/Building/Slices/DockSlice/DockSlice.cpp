@@ -26,7 +26,7 @@ void ADockSlice::BeginPlay()
 	DockingOverlap->OnComponentBeginOverlap.AddDynamic(this, &ThisClass::OnDockingOverlapBegin);
 }
 
-void ADockSlice::UpdateStats_Implementation(float Integrity, float Energy, float Visibility)
+void ADockSlice::UpdateStats_Implementation(int32 Integrity, int32 Energy, int32 Visibility)
 {
 	TArray<AActor*> AttachedActors;
 	GetAttachedActors(AttachedActors, true, true);
@@ -40,7 +40,7 @@ void ADockSlice::UpdateStats_Implementation(float Integrity, float Energy, float
 	}
 }
 
-void ADockSlice::UpdateStatMaxes_Implementation(float MaxEnergy, float MaxIntegrity)
+void ADockSlice::UpdateStatMaxes_Implementation(int32 MaxEnergy, int32 MaxIntegrity)
 {
 	TArray<AActor*> AttachedActors;
 	GetAttachedActors(AttachedActors, true, true);

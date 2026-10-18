@@ -12,6 +12,16 @@ FReply USliceMenuSlot::NativeOnMouseButtonDown(const FGeometry& InGeometry, cons
 	return FReply::Handled();
 }
 
+void USliceMenuSlot::NativeOnMouseEnter(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent)
+{
+	SliceSlotHovered.Broadcast(Index);
+}
+
+void USliceMenuSlot::NativeOnMouseLeave(const FPointerEvent& InMouseEvent)
+{
+	SliceSlotUnhovered.Broadcast();	
+}
+
 void USliceMenuSlot::SetSliceImage(UTexture2D* Image)
 {
 	Image_Icon->SetBrushFromTexture(Image);

@@ -10,9 +10,8 @@
 #include "Inventory/Crafting/Widgets/RecipeMenu/RecipeMenuCategory/RecipeMenuCategory.h"
 #include "Inventory/InventoryManagement/Components/PlayerInventoryComponent/Inv_PlayerInventoryComponent.h"
 #include "Inventory/InventoryManagement/Utils/Inv_InventoryStatics.h"
+#include "Inventory/Crafting/Structs/RecipeEntryResultStruct/RecipeEntryResultStruct.h"
 #include "Inventory/Items/DataAssets/CraftedItemDataAsset/Inv_CraftedItemDataAsset.h"
-#include "Inventory/Items/Fragments/FragmentTags/Inv_FragmentTags.h"
-#include "Inventory/Items/Fragments/ItemFragment/Inv_ItemFragment.h"
 #include "Inventory/Widgets/Inventory/Spatial/PlayerSpatialInventory/Inv_PlayerMenu.h"
 
 void UInv_RecipeMenu::NativeOnInitialized()
@@ -101,28 +100,9 @@ void UInv_RecipeMenu::RecipeItemSlotHovered(UInv_CraftedItemDataAsset* CraftedIt
 	DescriptionWidget->SetVisibility(ESlateVisibility::HitTestInvisible);
 	Manifest.AssimilateInventoryFragments(DescriptionWidget);
 	
-	DescriptionWidget->ClearRecipeEntries();
-	
 	TMap<UInv_ItemDataAsset*, int32> Recipe = CraftedItemDataAsset->GetRecipe();
-	
-	
-	if (!Recipe.IsEmpty())
-	{
-		for (const auto & RecipeEntry : Recipe)
-        {
-        	const TArray<UInv_InventoryItem*> FoundEntries = UInv_InventoryStatics::GetPlayerInventoryComponent(GetOwningPlayer())->GetItemsOfType(RecipeEntry.Key->GetItemManifest().GetItemType());
-        	
-        	// Create recipe entry widget based on this info
-        	FInv_ItemManifest RecipeEntryManifest = RecipeEntry.Key->GetItemManifest();
-        	const FInv_TextFragment* TextFragment = RecipeEntryManifest.GetFragmentOfTypeWithTag<FInv_TextFragment>(FragmentTags::ItemNameFragment);
-        	const FInv_ImageFragment* ImageFragment = RecipeEntryManifest.GetFragmentOfTypeWithTag<FInv_ImageFragment>(FragmentTags::IconFragment);
-        	
-        	CraftingItemDescription->CreateRecipeEntry(FoundEntries.Num(), 
-        												RecipeEntry.Value, 
-        												TextFragment->GetText(), 
-        												ImageFragment->GetIcon());
-        }
-	}
+	TTuple<bool, TArray<FRecipeEntryResultStruct>> RecipeResult = UInv_InventoryStatics::GetPlayerInventoryComponent(GetOwningPlayer())->QueryRecipe(Recipe);
+	DescriptionWidget->AssimilateRecipe(Recipe, RecipeResult.Value);
 	
 	SetItemDescriptionSizeAndPosition();
 	bHoveringOverSlot = true;

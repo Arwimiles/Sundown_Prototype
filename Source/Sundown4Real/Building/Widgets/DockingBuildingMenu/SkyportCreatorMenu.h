@@ -7,6 +7,7 @@
 #include "Blueprint/UserWidget.h"
 #include "SkyportCreatorMenu.generated.h"
 
+struct FRecipeEntryResultStruct;
 class AShipPawn;
 class UInv_InventoryItem;
 class UInv_PlayerInventoryComponent;
@@ -35,14 +36,13 @@ private:
 	TWeakObjectPtr<UInv_PlayerInventoryComponent> InventoryComponent;
 	TWeakObjectPtr<AShipPawn> ShipPawn;
 	
+	TTuple<bool,TArray<FRecipeEntryResultStruct>> QueryRecipeResult;
+
 	UFUNCTION()
 	void DockingSlotClicked(int Index, const FPointerEvent& MouseEvent);
 	
 	UFUNCTION()
 	void DockingSlotHovered(int Index);
-	
-	UPROPERTY()
-	TArray<UInv_InventoryItem*> AllItemsNeededToCraft;
 	
 	UPROPERTY()
 	TArray<USliceDataAsset*> DockingDataAssets;
@@ -58,7 +58,5 @@ private:
 	
 	UPROPERTY(EditAnywhere, Category = "Building")
 	TSubclassOf<USliceMenuSlot> SliceMenuSlotClass;
-	
-	bool bCanCraftItem;
 	
 };

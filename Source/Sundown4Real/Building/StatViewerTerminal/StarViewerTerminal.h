@@ -29,8 +29,8 @@ public:
 	
 private:
 	
-	virtual void UpdateStats_Implementation(float Integrity, float Energy, float Visibility) override;
-	virtual void UpdateStatMaxes_Implementation(float MaxEnergy, float MaxIntegrity) override;
+	virtual void UpdateStats_Implementation(int32 Integrity, int32 Energy, int32 Visibility) override;
+	virtual void UpdateStatMaxes_Implementation(int32 MaxEnergy, int32 MaxIntegrity) override;
 	
 	UPROPERTY(EditAnywhere)
 	TObjectPtr<UWidgetComponent> WidgetComponent;

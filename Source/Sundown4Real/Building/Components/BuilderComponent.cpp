@@ -12,7 +12,10 @@
 #include "Building/Widgets/Menu/BuildingMenu.h"
 #include "Building/Widgets/SkyportBuilderButton/SkyportBuilderButton.h"
 #include "Building/Widgets/SkyportSliceSlot/SkyportSliceSlot.h"
+#include "Building/Widgets/SliceItemDescription/SliceItemDescription.h"
 #include "Building/Widgets/SliceMenuSlot/SliceMenuSlot.h"
+#include "Components/CanvasPanel.h"
+#include "Inventory/Crafting/Structs/RecipeEntryResultStruct/RecipeEntryResultStruct.h"
 #include "Inventory/InventoryManagement/Components/PlayerInventoryComponent/Inv_PlayerInventoryComponent.h"
 #include "Inventory/InventoryManagement/Utils/Inv_InventoryStatics.h"
 #include "Inventory/Items/Fragments/FragmentTags/Inv_FragmentTags.h"
@@ -39,6 +42,10 @@ void UBuilderComponent::TickComponent(float DeltaTime, enum ELevelTick TickType,
 		
 		FVector2D MousePositionDifference = MousePositionOnDragStart - CurrentMousePosition;
 		CurrentSkyport->RotateCamera(MousePositionDifference);
+	}
+	if (bHoveringOverSlot == true)
+	{
+		SetItemDescriptionSizeAndPosition();
 	}
 }
 
@@ -164,7 +171,7 @@ void UBuilderComponent::OnInsertButtonClicked(int Index, const FPointerEvent& Mo
 	BuildingMenu->SetMenuType(Main);
 }
 
-void UBuilderComponent::OnMenuSliceSlotClicked(int Index, const FPointerEvent& MouseEvent)
+void UBuilderComponent::OnCatalogueSliceSlotClicked(int Index, const FPointerEvent& MouseEvent)
 {
 	USliceDataAsset* SliceDataAsset = SliceDataAssets[Index];
 	BuildingMenu->SetConfirmButtonVisibility(ESlateVisibility::Visible);
@@ -200,7 +207,10 @@ void UBuilderComponent::CreateSliceSlots()
 		if (TextFragment != nullptr) SliceSlot->SetSliceName(TextFragment->GetText());
 		if (ImageFragment != nullptr) SliceSlot->SetSliceImage(ImageFragment->GetIcon());
 		SliceSlot->SetIndex(i);
-		SliceSlot->SliceSlotClicked.AddDynamic(this, &ThisClass::OnMenuSliceSlotClicked);
+		SliceSlot->SliceSlotClicked.AddDynamic(this, &ThisClass::OnCatalogueSliceSlotClicked);
+		SliceSlot->SliceSlotHovered.AddDynamic(this, &ThisClass::OnCatalogueSliceSlotHovered);
+		SliceSlot->SliceSlotUnhovered.AddDynamic(this, &ThisClass::OnCatalogueSliceSlotUnhovered);
+		
 		
 		if (SliceDataAsset->GetItemManifest().GetItemType().MatchesTag(BaseTagType))
 		{
@@ -410,4 +420,44 @@ void UBuilderComponent::OnMouseDragEnded()
 	bDragging = false;
 	
 	CurrentSkyport->RotateCameraEnded();
+}
+
+void UBuilderComponent::OnCatalogueSliceSlotHovered(int Index)
+{
+	USliceDataAsset* SliceDataAsset = SliceDataAssets[Index];
+	
+	const auto& Manifest = SliceDataAsset->GetItemManifest();
+	USliceItemDescription* DescriptionWidget = GetSliceDescription();
+	DescriptionWidget->SetVisibility(ESlateVisibility::HitTestInvisible);
+	Manifest.AssimilateInventoryFragments(DescriptionWidget);
+	
+	TMap<UInv_ItemDataAsset*, int32> Recipe = SliceDataAsset->GetRecipe();
+	TTuple<bool, TArray<FRecipeEntryResultStruct>> RecipeResult = UInv_InventoryStatics::GetPlayerInventoryComponent(OwningController.Get())->QueryRecipe(Recipe);
+	DescriptionWidget->AssimilateRecipe(Recipe, RecipeResult.Value);
+	DescriptionWidget->SetSliceDescriptionStats(SliceDataAsset->GetIntegrityModifier(), SliceDataAsset->GetEnergyModifier(), SliceDataAsset->GetVisibilityModifier());
+	
+	SetItemDescriptionSizeAndPosition();
+	bHoveringOverSlot = true;
+}
+
+void UBuilderComponent::OnCatalogueSliceSlotUnhovered()
+{
+	SliceItemDescription->SetVisibility(ESlateVisibility::Collapsed);
+	bHoveringOverSlot = false;
+}
+
+USliceItemDescription* UBuilderComponent::GetSliceDescription()
+{
+	if (!IsValid(SliceItemDescription))
+	{
+		SliceItemDescription = CreateWidget<USliceItemDescription>(OwningController.Get(), SliceItemDescriptionClass);
+		SliceItemDescription->SetVisibility(ESlateVisibility::Collapsed);
+		BuildingMenu->GetCanvasPanel()->AddChild(SliceItemDescription);
+	}
+	return SliceItemDescription;
+}
+
+void UBuilderComponent::SetItemDescriptionSizeAndPosition()
+{
+	UInv_InventoryStatics::GetPlayerInventoryComponent(OwningController.Get())->SetItemDescriptionSizeAndPosition(SliceItemDescription, BuildingMenu->GetCanvasPanel());
 }

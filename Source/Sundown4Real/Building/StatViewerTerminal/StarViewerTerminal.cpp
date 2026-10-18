@@ -34,7 +34,7 @@ void AStarViewerTerminal::Tick(float DeltaTime)
 	Super::Tick(DeltaTime);
 }
 
-void AStarViewerTerminal::UpdateStats_Implementation(float Integrity, float Energy, float Visibility)
+void AStarViewerTerminal::UpdateStats_Implementation(int32 Integrity, int32 Energy, int32 Visibility)
 {
 	if (WidgetComponent->GetWidgetClass()->ImplementsInterface(USliceInterface::StaticClass()))
 	{
@@ -42,7 +42,7 @@ void AStarViewerTerminal::UpdateStats_Implementation(float Integrity, float Ener
 	}
 }
 
-void AStarViewerTerminal::UpdateStatMaxes_Implementation(float MaxEnergy, float MaxIntegrity)
+void AStarViewerTerminal::UpdateStatMaxes_Implementation(int32 MaxEnergy, int32 MaxIntegrity)
 {
 	if (WidgetComponent->GetWidget()->StaticClass()->ImplementsInterface(USliceInterface::StaticClass()))
 	{

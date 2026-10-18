@@ -5,7 +5,7 @@
 
 #include "Components/TextBlock.h"
 
-void USkyportStatsViewer::UpdateStats_Implementation(const float Integrity, const float Energy, const float VisibilityStat)
+void USkyportStatsViewer::UpdateStats_Implementation(int32 Integrity, int32 Energy, int32 VisibilityStat)
 {
 	ViewerIntegrity = Integrity;
 	ViewerEnergy = Energy;
@@ -14,7 +14,7 @@ void USkyportStatsViewer::UpdateStats_Implementation(const float Integrity, cons
 	UpdateStats();
 }
 
-void USkyportStatsViewer::UpdateStatMaxes_Implementation(float MaxEnergy, float MaxIntegrity)
+void USkyportStatsViewer::UpdateStatMaxes_Implementation(int32 MaxEnergy, int32 MaxIntegrity)
 {
 	ViewerMaxEnergy = MaxEnergy;
 	ViewerMaxIntegrity = MaxIntegrity;

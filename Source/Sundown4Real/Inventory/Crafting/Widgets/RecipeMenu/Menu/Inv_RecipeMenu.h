@@ -57,11 +57,11 @@ private:
 	UPROPERTY()
 	UCanvasPanel* CanvasPanel;
 	
-	UPROPERTY()
-	TObjectPtr<UInv_CraftingItemDescription> CraftingItemDescription;
-	
 	UPROPERTY(EditAnywhere, Category = "Inventory")
 	TSubclassOf<URecipeMenuCategory> RecipeMenuCategoryClass;
+		
+	UPROPERTY()
+	TObjectPtr<UInv_CraftingItemDescription> CraftingItemDescription;
 	
 	UPROPERTY(EditAnywhere, Category = "Inventory")
 	TSubclassOf<UInv_CraftingItemDescription> CraftingItemDescriptionClass;

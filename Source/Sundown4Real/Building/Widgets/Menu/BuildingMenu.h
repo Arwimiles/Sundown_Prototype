@@ -6,6 +6,7 @@
 #include "Blueprint/UserWidget.h"
 #include "BuildingMenu.generated.h"
 
+class USliceItemDescription;
 class UCanvasPanel;
 class USlider;
 class USkyportBuilderButton;
@@ -39,15 +40,15 @@ public:
 	void ClearSkyportSliceVerticalBox();
 	void SetMenuType(ESliceMenuType MenuType);
 	
+	UCanvasPanel* GetCanvasPanel() const { return CanvasPanel; }
 	USkyportBuilderButton* GetCancelButton() const { return CancelButton; }
 	USkyportBuilderButton* GetConfirmButton() const { return ConfirmButton; }
 	USkyportBuilderButton* GetExitButton() const { return ExitButton; }
 	USkyportBuilderButton* GetDeconstructButton() const { return DeconstructButton; }
+	
 	void SetCancelButtonVisibility(ESlateVisibility SlateVisibility);
 	void SetConfirmButtonVisibility(ESlateVisibility SlateVisibility);
 	void SetDeconstructButtonVisibility(ESlateVisibility SlateVisibility);
-	
-	UCanvasPanel* GetCanvasPanel() const { return CanvasPanel; }
 	
 	FBuildingMenuMouseEvent BuildingMenuMouseDown;
 	FBuildingMenuMouseEvent BuildingMenuMouseUp;

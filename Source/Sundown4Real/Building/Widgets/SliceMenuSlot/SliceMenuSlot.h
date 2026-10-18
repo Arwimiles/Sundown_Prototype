@@ -11,6 +11,7 @@ class UImage;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FSliceSlotClicked, int32, Index, const FPointerEvent&, MouseEvent);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FSliceSlotHovered, int32, Index);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FSliceSlotUnhovered);
 
 UCLASS()
 class SUNDOWN4REAL_API USliceMenuSlot : public UUserWidget
@@ -20,6 +21,8 @@ class SUNDOWN4REAL_API USliceMenuSlot : public UUserWidget
 public:
 
 	virtual FReply NativeOnMouseButtonDown(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent) override;
+	virtual void NativeOnMouseEnter(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent) override;
+	virtual void NativeOnMouseLeave(const FPointerEvent& InMouseEvent) override;
 
 	void SetSliceImage(UTexture2D* Image);
 	void SetSliceName(FText Text);
@@ -27,7 +30,8 @@ public:
 	
 	FSliceSlotClicked SliceSlotClicked;
 	FSliceSlotHovered SliceSlotHovered;
-
+	FSliceSlotUnhovered SliceSlotUnhovered;
+	
 private:
 	
 	UPROPERTY(meta = (BindWidget))

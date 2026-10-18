@@ -8,6 +8,7 @@
 #include "BuilderComponent.generated.h"
 
 
+class USliceItemDescription;
 class ABaseSkyportSlice;
 class UInsertButton;
 class USkyportSliceSlot;
@@ -42,18 +43,27 @@ protected:
 
 private:
 	
+	USliceItemDescription* GetSliceDescription();
 	void ConstructBuildingMenu();
 	void RegisterSliceDataAssets();
 	void SkyportSliceSlotClicked(int Index);
 	void CreateSliceSlots();
 	void RefreshSkyportSliceViewer();
-	
+    void SetItemDescriptionSizeAndPosition();
 	void NewThingSelected();
 	void UnselectEverything();
+	void CollapseButtons();
 	
 	UFUNCTION()
-	void OnMenuSliceSlotClicked(int Index, const FPointerEvent& MouseEvent);
+	void OnCatalogueSliceSlotClicked(int Index, const FPointerEvent& MouseEvent);
 	
+	UFUNCTION()
+	void OnCatalogueSliceSlotHovered(int Index);
+	
+	UFUNCTION()
+	void OnCatalogueSliceSlotUnhovered();
+
+
 	UFUNCTION()
 	void OnSkyportSliceSlotClicked(int Index, const FPointerEvent& MouseEvent);
 	
@@ -65,7 +75,6 @@ private:
 	
 	UFUNCTION()
 	void OnCancelButtonClicked(const FPointerEvent& MouseEvent);
-	void CollapseButtons();
 
 	UFUNCTION()
 	void OnConfirmButtonClicked(const FPointerEvent& MouseEvent);
@@ -104,7 +113,13 @@ private:
 	UPROPERTY(EditAnywhere, Category = "Building")
 	TSubclassOf<UBuildingMenu> BuildingMenuClass;
 	
-	bool bBuildingMenuOpen { false };
+	UPROPERTY()
+	TObjectPtr<USliceItemDescription> SliceItemDescription;
+	
+	UPROPERTY(EditAnywhere, Category = "Inventory")
+	TSubclassOf<USliceItemDescription> SliceItemDescriptionClass;
+	
+	bool bHoveringOverSlot { false };
 	
 	UPROPERTY()
 	TArray<USliceDataAsset*> SliceDataAssets;	

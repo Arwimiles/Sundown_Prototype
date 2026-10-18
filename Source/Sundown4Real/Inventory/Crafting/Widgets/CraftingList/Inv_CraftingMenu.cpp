@@ -9,7 +9,6 @@
 #include "Inventory/InventoryManagement/Components/PlayerInventoryComponent/Inv_PlayerInventoryComponent.h"
 #include "Inventory/InventoryManagement/Utils/Inv_InventoryStatics.h"
 #include "Inventory/Items/DataAssets/CraftedItemDataAsset/Inv_CraftedItemDataAsset.h"
-#include "Inventory/Items/Fragments/FragmentTags/Inv_FragmentTags.h"
 #include "Inventory/Items/Fragments/ItemFragment/Inv_ItemFragment.h"
 #include "Inventory/Crafting/Widgets/CraftingItemDescription/Inv_CraftingItemDescription.h"
 #include "Inventory/Crafting/Widgets/CraftingSlot/Inv_CraftingSlot.h"
@@ -100,7 +99,6 @@ void UInv_CraftingMenu::OnCraftingItemClicked(int32 ListIndex, const FPointerEve
 
 void UInv_CraftingMenu::OnCraftingItemHovered(int32 ListIndex)
 {
-	CraftingItemDescription->ClearRecipeEntries();
 	CraftingItemDescription->SetVisibility(ESlateVisibility::Visible);
 	
 	UInv_CraftedItemDataAsset* CraftedItemDataAsset = CraftedItemDataAssets[ListIndex];
@@ -109,31 +107,9 @@ void UInv_CraftingMenu::OnCraftingItemHovered(int32 ListIndex)
 	Manifest.AssimilateInventoryFragments(CraftingItemDescription.Get());
 	
 	TMap<UInv_ItemDataAsset*, int32> Recipe = CraftedItemDataAsset->GetRecipe();
-	if (Recipe.IsEmpty()) return;
-
-	TArray<UInv_ItemDataAsset*> RecipeDataAssets;
-	TArray<int32> RecipeEntryAmounts;
-	
-	Recipe.GenerateKeyArray(RecipeDataAssets);
-	Recipe.GenerateValueArray(RecipeEntryAmounts);
-	
 	QueryRecipeResult = InventoryComponent->QueryRecipe(Recipe);
 	
-	for (int i = 0; i < Recipe.Num(); i++)
-	{
-		UInv_ItemDataAsset* RecipeEntryDataAsset = RecipeDataAssets[i];
-		int32 RecipeEntryAmount = RecipeEntryAmounts[i];
-		
-		// Create recipe entry widget based on this info
-		FInv_ItemManifest RecipeEntryManifest = RecipeEntryDataAsset->GetItemManifest();
-		const FInv_TextFragment* TextFragment = RecipeEntryManifest.GetFragmentOfTypeWithTag<FInv_TextFragment>(FragmentTags::ItemNameFragment);
-		const FInv_ImageFragment* ImageFragment = RecipeEntryManifest.GetFragmentOfTypeWithTag<FInv_ImageFragment>(FragmentTags::IconFragment);
-		
-		CraftingItemDescription->CreateRecipeEntry(QueryRecipeResult.Value[i].TotalAmountOfItem, 
-													RecipeEntryAmount, 
-													TextFragment->GetText(), 
-													ImageFragment->GetIcon());
-	}
+	CraftingItemDescription->AssimilateRecipe(Recipe, QueryRecipeResult.Value);
 }
 
 bool UInv_CraftingMenu::IsRightClick(const FPointerEvent& InMouseEvent) const

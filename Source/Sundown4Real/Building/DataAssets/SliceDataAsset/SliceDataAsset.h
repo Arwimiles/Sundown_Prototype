@@ -20,12 +20,12 @@ public:
 private:
 	
 	UPROPERTY(EditAnywhere, Category = "Building")
-	float IntegrityModifier { 0 } ;
+	int32 IntegrityModifier { 0 } ;
 	
 	UPROPERTY(EditAnywhere, Category = "Building")
-	float EnergyModifier { 0 } ;
+	int32 EnergyModifier { 0 } ;
 
 	UPROPERTY(EditAnywhere, Category = "Building")
-	float VisibilityModifier { 0 } ;
+	int32 VisibilityModifier { 0 } ;
 
 };
