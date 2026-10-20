@@ -31,7 +31,7 @@ public:
 	ABaseSkyportSlice* InsertSlice(int Index, USliceDataAsset* SliceDataAsset, float Rotation);
 	void RemoveSliceSimple(ABaseSkyportSlice* SliceToRemove);
 	void RemoveSlice(ABaseSkyportSlice* SliceToRemove);
-	void RotateSlice(int Index, float Rotation);
+	void RotateSlice(ABaseSkyportSlice* Slice, float Rotation);
 	
 	void SnapSlice(ABaseSkyportSlice* Slice);
 	void RefreshSlicePositions(int IndexOfSliceToStartAt);

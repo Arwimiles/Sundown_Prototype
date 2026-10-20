@@ -131,9 +131,9 @@ void ASkyportParent::RemoveSlice(ABaseSkyportSlice* SliceToRemove)
 	RefreshSlicePositions(IndexOfThisSlice);
 }
 
-void ASkyportParent::RotateSlice(int Index, float Rotation)
+void ASkyportParent::RotateSlice(ABaseSkyportSlice* Slice, float Rotation)
 {
-	Slices[Index]->SetActorRotation(FRotator(0,Rotation,0));
+	Slice->SetActorRotation(FRotator(0,Rotation,0));
 }
 
 void ASkyportParent::SnapSlice(ABaseSkyportSlice* Slice)

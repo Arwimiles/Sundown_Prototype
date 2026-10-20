@@ -698,7 +698,6 @@ TTuple<bool, TArray<FRecipeEntryResultStruct>> UInv_PlayerInventoryComponent::Qu
 	// Intakes a recipe and returns two things
 	// 1. A bool that simply says if we have enough items or not 
 	// 2. A map containing an array of all InventoryItems needed to craft the thing and an int which says how much of each item we have in total
-
 	
 	bool bHaveEnoughItemsForRecipe = true;
 	TArray<FRecipeEntryResultStruct> RecipeEntriesResults;

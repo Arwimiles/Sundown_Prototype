@@ -9,7 +9,7 @@
 FReply UInsertButton::NativeOnMouseButtonDown(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent)
 {
 	InsertButtonClicked.Broadcast(IndexOfAbove, InMouseEvent);
-	GEngine->AddOnScreenDebugMessage(-1, 2.0f, FColor::Yellow, FString::FromInt(IndexOfAbove));	
+	// GEngine->AddOnScreenDebugMessage(-1, 2.0f, FColor::Yellow, FString::FromInt(IndexOfAbove));	
 	return FReply::Handled();
 }
 

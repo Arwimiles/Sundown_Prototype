@@ -53,6 +53,7 @@ private:
     void SetItemDescriptionSizeAndPosition();
 	void NewThingSelected();
 	void UnselectEverything();
+	void ReverseSwap();
 	void CollapseButtons();
 	void DebugPrintSliceRecipe(USliceDataAsset* SliceDataAsset);
 	

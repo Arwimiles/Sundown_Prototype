@@ -163,6 +163,11 @@ void UBuilderComponent::OnInsertButtonClicked(int Index, const FPointerEvent& Mo
 	// Ensure we haven't just clicked on a button that was already selected
 	if (bAreWeInserting == true && SelectedSkyportSliceIndex == Index) return;
 	
+	if (IsValid(PendingSlice) && bAreWeInserting == false)
+	{
+		ReverseSwap();
+	}
+	
 	bAreWeInserting = true;
 	SelectedSkyportSliceIndex = Index;
 	BuildingMenu->SetCancelButtonVisibility(ESlateVisibility::Visible);
@@ -172,28 +177,6 @@ void UBuilderComponent::OnInsertButtonClicked(int Index, const FPointerEvent& Mo
 	InsertButtons[Index]->SelectButton();
 	
 	BuildingMenu->SetMenuType(Main);
-}
-
-void UBuilderComponent::OnCatalogueSliceSlotClicked(int Index, const FPointerEvent& MouseEvent)
-{
-	USliceDataAsset* SliceDataAsset = SliceDataAssets[Index];
-	BuildingMenu->SetConfirmButtonVisibility(ESlateVisibility::Visible);
-	
-	// If another slice is pending, remove it
-	if (bAreWeInserting == true)
-	{
-		if (IsValid(PendingSlice))
-		{
-			CurrentSkyport->RemoveSliceSimple(PendingSlice);
-		}
-		
-		PendingSlice = CurrentSkyport->InsertSlice(SelectedSkyportSliceIndex, SliceDataAsset, SliceRotation);
-	}
-	else
-	{
-		PendingSlice = CurrentSkyport->SwapSlice(SelectedSkyportSliceIndex, SliceDataAsset, SliceRotation);
-		// SkyportSliceSlots[SelectedSkyportSliceIndex]->SetSliceName(SliceDataAsset->GetSliceName());
-	}
 }
 
 void UBuilderComponent::CreateSliceSlots()
@@ -303,6 +286,13 @@ void UBuilderComponent::UnselectEverything()
 	}
 }
 
+void UBuilderComponent::ReverseSwap()
+{
+	CurrentSkyport->RemoveSliceSimple(PendingSlice);
+	ABaseSkyportSlice* Slice = CurrentSkyport->InsertSlice(SelectedSkyportSliceIndex - 1, SwappingSlice, SliceRotation);
+	Slice->ConfirmPlacement();
+}
+
 void UBuilderComponent::OnCancelButtonClicked(const FPointerEvent& MouseEvent)
 {
 	if (IsValid(PendingSlice))
@@ -313,9 +303,7 @@ void UBuilderComponent::OnCancelButtonClicked(const FPointerEvent& MouseEvent)
 		}
 		else
 		{
-			CurrentSkyport->RemoveSliceSimple(PendingSlice);
-			ABaseSkyportSlice* Slice = CurrentSkyport->InsertSlice(SelectedSkyportSliceIndex - 1, SwappingSlice, SliceRotation);
-			Slice->ConfirmPlacement();
+			ReverseSwap();
 		}
 		
 		PendingSlice = nullptr;
@@ -346,13 +334,14 @@ void UBuilderComponent::OnConfirmButtonClicked(const FPointerEvent& MouseEvent)
 			
 			if (QueryRecipeResult.Key == true)
 			{
-				DebugPrintSliceRecipe(PendingSlice->GetSliceDataAsset());
+				// DebugPrintSliceRecipe(PendingSlice->GetSliceDataAsset());
 
 				PlayerInventoryComponent->RemoveRecipeQueryItems(QueryRecipeResult.Value);
 				
 				PendingSlice->ConfirmPlacement();
                 PendingSlice = nullptr;
                 
+				CollapseButtons();
                 RefreshSkyportSliceViewer();
 			}
 		}
@@ -401,7 +390,7 @@ void UBuilderComponent::OnConfirmButtonClicked(const FPointerEvent& MouseEvent)
 	                
 	                // Shortens the amount of items we need to take from the players inventory based on the amount of that item the swapping slice has
                     		
-	                if (AmountOfItemOnSwappingSlice >= PendingSliceRecipeEntry.Value)
+	                if (AmountOfItemOnSwappingSlice > PendingSliceRecipeEntry.Value)
 	                {
 	                    for (int j = 0; j < PendingSliceRecipeEntry.Value; j++)
 	                    {
@@ -442,7 +431,7 @@ void UBuilderComponent::OnConfirmButtonClicked(const FPointerEvent& MouseEvent)
 			
 			if (bCanCraftItem == true)
 			{
-				DebugPrintSliceRecipe(PendingSlice->GetSliceDataAsset());
+				// DebugPrintSliceRecipe(PendingSlice->GetSliceDataAsset());
 				
 				PlayerInventoryComponent->RemoveRecipeQueryItems(RevisedEntryResultStructs);
 				PlayerInventoryComponent->TryAddRecipe(LeftoverItemsToGiveBack);
@@ -452,12 +441,11 @@ void UBuilderComponent::OnConfirmButtonClicked(const FPointerEvent& MouseEvent)
                 
                 SelectedSkyportSliceIndex = INDEX_NONE;
                 UnselectEverything();
+				CollapseButtons();
                 BuildingMenu->SetMenuType(Closed);
 			}
 		}
 	}
-	
-	CollapseButtons();
 }
 
 void UBuilderComponent::OnExitButtonClicked(const FPointerEvent& MouseEvent)
@@ -482,16 +470,15 @@ void UBuilderComponent::OnDeconstructButtonClicked(const FPointerEvent& MouseEve
 void UBuilderComponent::RotateSlice(float InputValue)
 {
 	if (!IsValid(CurrentSkyport)) return;
+	if (!IsValid(PendingSlice)) return;
 	
 	SliceRotation = SliceRotation + (45 * InputValue);
 	
 	if (SliceRotation < 0) SliceRotation = 360;
 	else if (SliceRotation > 360) SliceRotation = 0;
 	
-	if (SelectedSkyportSliceIndex != INDEX_NONE)
-	{
-		CurrentSkyport->RotateSlice(SelectedSkyportSliceIndex, SliceRotation);
-	}
+	CurrentSkyport->RotateSlice(PendingSlice, SliceRotation);
+	
 }
 
 void UBuilderComponent::OnMouseDragStarted()
@@ -513,6 +500,8 @@ void UBuilderComponent::OnMouseDragEnded()
 void UBuilderComponent::OnCatalogueSliceSlotHovered(int Index)
 {
 	USliceDataAsset* SliceDataAsset = SliceDataAssets[Index];
+	
+	if (bAreWeInserting == false && SliceDataAsset == SwappingSlice) return;
 	
 	const auto& Manifest = SliceDataAsset->GetItemManifest();
 	USliceItemDescription* DescriptionWidget = GetSliceDescription();
@@ -538,15 +527,11 @@ void UBuilderComponent::OnCatalogueSliceSlotHovered(int Index)
 		for (const auto& RecipeEntryResultStruct : RecipeResult.Value)
 		{
 			FRecipeEntryResultStruct NewResultStruct = RecipeEntryResultStruct;
-			for (const auto& RecipeEntry : SwappingSlice->GetRecipe())
-			{
-				if (RecipeDataAssets[i] == RecipeEntry.Key)
-				{
-					NewResultStruct.TotalAmountOfItem = NewResultStruct.TotalAmountOfItem + RecipeEntry.Value;
-				}
-				
-				ResultStructsWithSwappedSlice.Add(NewResultStruct);
-			}
+			
+			int32 AmountOfItemOnSlice = SwappingSlice->GetRecipe().FindRef(RecipeDataAssets[i]);
+			
+			NewResultStruct.TotalAmountOfItem = NewResultStruct.TotalAmountOfItem + AmountOfItemOnSlice;
+			ResultStructsWithSwappedSlice.Add(NewResultStruct);
 			
 			i++;
 		}
@@ -557,6 +542,32 @@ void UBuilderComponent::OnCatalogueSliceSlotHovered(int Index)
 	
 	SetItemDescriptionSizeAndPosition();
 	bHoveringOverSlot = true;
+}
+
+void UBuilderComponent::OnCatalogueSliceSlotClicked(int Index, const FPointerEvent& MouseEvent)
+{
+	USliceDataAsset* SliceDataAsset = SliceDataAssets[Index];
+	
+	if (bAreWeInserting == false && SliceDataAsset == SwappingSlice) return;
+
+	BuildingMenu->SetConfirmButtonVisibility(ESlateVisibility::Visible);
+	BuildingMenu->SetDeconstructButtonVisibility(ESlateVisibility::Collapsed);
+	
+	// If another slice is pending, remove it
+	if (bAreWeInserting == true)
+	{
+		if (IsValid(PendingSlice))
+		{
+			CurrentSkyport->RemoveSliceSimple(PendingSlice);
+		}
+		
+		PendingSlice = CurrentSkyport->InsertSlice(SelectedSkyportSliceIndex, SliceDataAsset, SliceRotation);
+	}
+	else
+	{
+		PendingSlice = CurrentSkyport->SwapSlice(SelectedSkyportSliceIndex, SliceDataAsset, SliceRotation);
+		// SkyportSliceSlots[SelectedSkyportSliceIndex]->SetSliceName(SliceDataAsset->GetSliceName());
+	}
 }
 
 void UBuilderComponent::OnCatalogueSliceSlotUnhovered()

@@ -19,7 +19,7 @@ void USkyportSliceSlot::SetSliceName(FText SliceName)
 FReply USkyportSliceSlot::NativeOnMouseButtonDown(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent)
 {
 	SkyportSliceSlotClicked.Broadcast(Index, InMouseEvent);
-	GEngine->AddOnScreenDebugMessage(-1, 2.0f, FColor::Yellow, FString::FromInt(Index));	
+	// GEngine->AddOnScreenDebugMessage(-1, 2.0f, FColor::Yellow, FString::FromInt(Index));	
 	return FReply::Handled();
 }
 
