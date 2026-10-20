@@ -83,7 +83,6 @@ void AShipPawn::CalculateIfInBounds()
 
 void AShipPawn::CalculateEnergy()
 {
-	
 	if (bOutsideOfBounds == true)
 	{
 		CurrentEnergy = FMath::Clamp(CurrentEnergy - EnergyDrainRate, 0, MaxEnergy);
@@ -92,9 +91,6 @@ void AShipPawn::CalculateEnergy()
 	{
 		CurrentEnergy = FMath::Clamp(CurrentEnergy + EnergyRecoupRate, 0, MaxEnergy);
 	}
-	
-	GEngine->AddOnScreenDebugMessage(-1, .1f, FColor::Green, FString::SanitizeFloat(CurrentEnergy));	
-	
 }
 
 // Called to bind functionality to input
@@ -177,7 +173,6 @@ void AShipPawn::MoveShipVertical(float ActionValue)
 void AShipPawn::AddImpulse(FVector ImpulseToAdd)
 {
 	Impulse = Impulse + ImpulseToAdd;
-	
 }
 
 void AShipPawn::CreateSkyport(USliceDataAsset* DockingDataAsset)
@@ -210,8 +205,6 @@ void AShipPawn::OnShipDocked()
 	StopShip();
 	bShipDocked = true;
 }
-
-
 
 void AShipPawn::UnDockShip()
 {

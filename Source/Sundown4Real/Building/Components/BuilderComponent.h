@@ -8,6 +8,7 @@
 #include "BuilderComponent.generated.h"
 
 
+class UInv_PlayerInventoryComponent;
 class USliceItemDescription;
 class ABaseSkyportSlice;
 class UInsertButton;
@@ -53,6 +54,7 @@ private:
 	void NewThingSelected();
 	void UnselectEverything();
 	void CollapseButtons();
+	void DebugPrintSliceRecipe(USliceDataAsset* SliceDataAsset);
 	
 	UFUNCTION()
 	void OnCatalogueSliceSlotClicked(int Index, const FPointerEvent& MouseEvent);
@@ -94,6 +96,7 @@ private:
 	float SliceRotation;
 	
 	TWeakObjectPtr<APlayerController> OwningController;
+	TWeakObjectPtr<UInv_PlayerInventoryComponent> PlayerInventoryComponent;
 	
 	UPROPERTY(Transient, VisibleInstanceOnly)
 	ASkyportParent* CurrentSkyport;

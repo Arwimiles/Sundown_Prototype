@@ -665,6 +665,9 @@ TArray<UInv_InventoryItem*> UInv_InventoryComponent::GetItemsOfType(FGameplayTag
 		{
 			// Add this index to found indexes
 			FoundEntries.Add(Item);
+			
+			GEngine->AddOnScreenDebugMessage(-1, 3.0f, FColor::Yellow, TEXT("Item!"));	
+
 		}
 	}
 	return FoundEntries;

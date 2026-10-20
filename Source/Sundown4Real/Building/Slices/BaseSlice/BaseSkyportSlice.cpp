@@ -97,7 +97,15 @@ UTexture2D* ABaseSkyportSlice::GetIcon() const
 
 USliceDataAsset* ABaseSkyportSlice::GetSliceDataAsset() const
 {
-	return SliceDataAsset;
+	if (IsValid(SliceDataAsset))
+	{
+		return SliceDataAsset;
+	}
+	else
+	{
+		GEngine->AddOnScreenDebugMessage(-1, 4.0f, FColor::Yellow, TEXT("No Data Asset!"));	
+		return nullptr;
+	}
 }
 
 void ABaseSkyportSlice::ConfirmPlacement()

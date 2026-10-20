@@ -75,20 +75,9 @@ void UInv_CraftingMenu::OnCraftingItemClicked(int32 ListIndex, const FPointerEve
 	
 	if (QueryRecipeResult.Key == false) return;
 		
+	InventoryComponent->RemoveRecipeQueryItems(QueryRecipeResult.Value);
+	
 	UInv_CraftedItemDataAsset* CraftedItemDataAsset = CraftedItemDataAssets[ListIndex];
-	TArray<UInv_InventoryItem*> AllItemsNeededToCraft;
-	
-	// Remove the items from the players inventory that were used to craft the item
-    for (const auto& RecipeEntry : QueryRecipeResult.Value)
-    {
-	    for (const auto& Item : RecipeEntry.ItemsNeededForEntry)
-	    {
-	        InventoryComponent->RemoveItemFromEntry(Item);
-	    	AllItemsNeededToCraft.Add(Item);
-	    }
-    }
-	
-	InventoryComponent->RemoveItemsFromGrid(AllItemsNeededToCraft);
 
 	// Spawn the item
 	InventoryComponent->SpawnDroppedItem(CraftedItemDataAsset);

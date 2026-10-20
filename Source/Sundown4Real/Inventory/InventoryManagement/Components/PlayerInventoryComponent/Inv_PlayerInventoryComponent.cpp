@@ -715,19 +715,33 @@ TTuple<bool, TArray<FRecipeEntryResultStruct>> UInv_PlayerInventoryComponent::Qu
 		{
 			bHaveEnoughItemsForRecipe = false;
 		}
-		else
-		{
-			for (int i = 0; i < RecipeEntry.Value; i++)
-            {
-            	RecipeEntryResultStruct.ItemsNeededForEntry.Add(PotentialRecipeItems[i]);
-            }
-		}
+
+		for (int i = 0; i < RecipeEntry.Value; i++)
+        {
+			if (PotentialRecipeItems.IsValidIndex(i)) RecipeEntryResultStruct.ItemsNeededForEntry.Add(PotentialRecipeItems[i]);
+        }
 		
 		RecipeEntriesResults.Add(RecipeEntryResultStruct);
+	}
+	return MakeTuple(bHaveEnoughItemsForRecipe, RecipeEntriesResults);
+}
 
+void UInv_PlayerInventoryComponent::RemoveRecipeQueryItems(TArray<FRecipeEntryResultStruct> RecipeEntryResultStructs)
+{
+	TArray<UInv_InventoryItem*> AllItemsNeededToCraft;
+	
+	// Remove the items from the players inventory that were used to craft the item
+	for (const auto& RecipeEntry : RecipeEntryResultStructs)
+	{
+		for (const auto& Item : RecipeEntry.ItemsNeededForEntry)
+		{
+			RemoveItemFromEntry(Item);
+			AllItemsNeededToCraft.Add(Item);
+		}
 	}
 	
-	return MakeTuple(bHaveEnoughItemsForRecipe, RecipeEntriesResults);
+	RemoveItemsFromGrid(AllItemsNeededToCraft);
+	RefreshInventory();
 }
 
 void UInv_PlayerInventoryComponent::OpenToolCustomizerMenu()

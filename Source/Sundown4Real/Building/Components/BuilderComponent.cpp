@@ -20,6 +20,7 @@
 #include "Inventory/InventoryManagement/Utils/Inv_InventoryStatics.h"
 #include "Inventory/Items/Fragments/FragmentTags/Inv_FragmentTags.h"
 #include "Inventory/Items/Fragments/ItemFragment/Inv_ItemFragment.h"
+#include "Inventory/Items/InventoryItem/Inv_InventoryItem.h"
 
 
 // Sets default values for this component's properties
@@ -57,6 +58,8 @@ void UBuilderComponent::BeginPlay()
 	RegisterSliceDataAssets();
 	ConstructBuildingMenu();
 	CreateSliceSlots();
+	
+	PlayerInventoryComponent = UInv_InventoryStatics::GetPlayerInventoryComponent(OwningController.Get());
 	
 	BuildingMenu->GetCancelButton()->SkyportButtonClicked.AddDynamic(this, &ThisClass::OnCancelButtonClicked);
 	BuildingMenu->GetConfirmButton()->SkyportButtonClicked.AddDynamic(this, &ThisClass::OnConfirmButtonClicked);
@@ -231,6 +234,7 @@ void UBuilderComponent::RefreshSkyportSliceViewer()
 	SelectedSkyportSliceIndex = INDEX_NONE;
 	BuildingMenu->SetMenuType(Closed);
 	
+	
 	TArray<TObjectPtr<ABaseSkyportSlice>> Slices = CurrentSkyport->GetSlices();
 	
 	for (int i = 0; i < Slices.Num(); i++)
@@ -334,41 +338,134 @@ void UBuilderComponent::OnConfirmButtonClicked(const FPointerEvent& MouseEvent)
 {
 	if (IsValid(PendingSlice))
 	{
+		TTuple<bool, TArray<FRecipeEntryResultStruct>> QueryRecipeResult = PlayerInventoryComponent->QueryRecipe(PendingSlice->GetSliceDataAsset()->GetRecipe());
+
 		if (bAreWeInserting)
 		{
-			PendingSlice->ConfirmPlacement();
-			PendingSlice = nullptr;
+			// We must make sure the player's inventory has enough items for the recipe
 			
-			RefreshSkyportSliceViewer();
+			if (QueryRecipeResult.Key == true)
+			{
+				DebugPrintSliceRecipe(PendingSlice->GetSliceDataAsset());
+
+				PlayerInventoryComponent->RemoveRecipeQueryItems(QueryRecipeResult.Value);
+				
+				PendingSlice->ConfirmPlacement();
+                PendingSlice = nullptr;
+                
+                RefreshSkyportSliceViewer();
+			}
 		}
 		else
 		{
 			// This means we are swapping
-			// We must check to see if we have enough resources and enough space for the items we are getting back in the players inventory
+			// We can't use the bool from QueryRecipe because we need to take into account the resources the player would be receiving back from the slice they are swapping
+			// First, add the amount of each item that the player has in their inventory
 			
-			UInv_PlayerInventoryComponent* InventoryComponent = UInv_InventoryStatics::GetPlayerInventoryComponent(OwningController.Get());
-			TMap<UInv_ItemDataAsset*, int32> Recipe = PendingSlice->GetSliceDataAsset()->GetRecipe();
 			
-			bool bInventoryHasRoomForItems = InventoryComponent->TryAddRecipe(Recipe);
+			TArray<int32> AmountOfEachItemWithSwap;
+			TMap<UInv_ItemDataAsset*, int32> SliceItemsToAddToDrop;
 			
-			if (bInventoryHasRoomForItems == true)
+			for (const auto& RecipeEntryResultStruct : QueryRecipeResult.Value)
 			{
-				PendingSlice->ConfirmPlacement();
-				PendingSlice = nullptr;
+				AmountOfEachItemWithSwap.Add(RecipeEntryResultStruct.TotalAmountOfItem);
+			}
+			
+			// Then, add the items they'd be getting back from the slice they're swapping
+			// After added, check if there's enough of the item, if there isn't the crafting has failed
+			
+			bool bCanCraftItem = true;
+			int32 i = 0;
+			TArray<FRecipeEntryResultStruct> RevisedEntryResultStructs;
+			TMap<UInv_ItemDataAsset*, int32> LeftoverItemsToGiveBack;
+			
+			for (const auto& PendingSliceRecipeEntry : PendingSlice->GetSliceDataAsset()->GetRecipe())
+			{
+				FRecipeEntryResultStruct NewResultStruct = QueryRecipeResult.Value[i];
 				
-				SelectedSkyportSliceIndex = INDEX_NONE;
+				for (const auto& SwappingSliceRecipeEntry : SwappingSlice->GetRecipe())
+				{
+					if (PendingSliceRecipeEntry.Key == SwappingSliceRecipeEntry.Key)
+					{
+						TTuple<UInv_ItemDataAsset*, int32> ItemsToGiveBack;
+						ItemsToGiveBack.Key = SwappingSliceRecipeEntry.Key;
+						ItemsToGiveBack.Value = 0;
+						
+						AmountOfEachItemWithSwap[i] = AmountOfEachItemWithSwap[i] + SwappingSliceRecipeEntry.Value;
+						if (AmountOfEachItemWithSwap[i] < PendingSliceRecipeEntry.Value)
+						{
+							bCanCraftItem = false;
+							break;
+						}
+						
+						// Shortens the amount of items we need to take from the players inventory based on the amount of that item the swapping slice has
+						
+						if (SwappingSliceRecipeEntry.Value >= PendingSliceRecipeEntry.Value)
+						{
+							for (int j = 0; j < PendingSliceRecipeEntry.Value; j++)
+			                {
+			                    int LastIndex = NewResultStruct.ItemsNeededForEntry.Num() - 1;
+			                    
+			                    // If this array can be trimmed anymore, do so
+			                    if (LastIndex >= 0)
+			                    {
+			                        NewResultStruct.ItemsNeededForEntry.RemoveAt(LastIndex);
+			                    }
+			                    // If it can't, that means we're not taking any of this item from the player now, can we add some though?
+			                    else
+			                    {
+			                        ItemsToGiveBack.Value++;
+			                    }
+			                }
+						}
+						LeftoverItemsToGiveBack.Add(ItemsToGiveBack);
+					}
+				}
+				RevisedEntryResultStructs.Add(NewResultStruct);
+				i++;
+			}
+			
+			// Look for SwappedSliceItemTypes which the new slice doesn't have so we can add those items to the player
+			
+			
+			for (const auto& SwappingSliceRecipeEntry : SwappingSlice->GetRecipe())
+			{
+				bool bFoundPendingSliceWithSameType = false;
+				
+				for (const auto& PendingSliceRecipeEntry : PendingSlice->GetSliceDataAsset()->GetRecipe())
+				{
+					if (PendingSliceRecipeEntry.Key == SwappingSliceRecipeEntry.Key)
+					{
+						bFoundPendingSliceWithSameType = true;
+					}
+				}
+				
+				if (bFoundPendingSliceWithSameType == false)
+				{
+					LeftoverItemsToGiveBack.Add(SwappingSliceRecipeEntry);
+				}
+			}
+			
+			
+			
+			if (bCanCraftItem == true)
+			{
+				DebugPrintSliceRecipe(PendingSlice->GetSliceDataAsset());
+				
+				PlayerInventoryComponent->RemoveRecipeQueryItems(RevisedEntryResultStructs);
+				PlayerInventoryComponent->TryAddRecipe(LeftoverItemsToGiveBack);
+				
+				PendingSlice->ConfirmPlacement();
+                PendingSlice = nullptr;
+                
+                SelectedSkyportSliceIndex = INDEX_NONE;
                 UnselectEverything();
                 BuildingMenu->SetMenuType(Closed);
 			}
-			else
-			{
-				return;
-			}
 		}
-	} 
+	}
 	
 	CollapseButtons();
-	
 }
 
 void UBuilderComponent::OnExitButtonClicked(const FPointerEvent& MouseEvent)
@@ -378,10 +475,9 @@ void UBuilderComponent::OnExitButtonClicked(const FPointerEvent& MouseEvent)
 
 void UBuilderComponent::OnDeconstructButtonClicked(const FPointerEvent& MouseEvent)
 {
-	UInv_PlayerInventoryComponent* InventoryComponent = UInv_InventoryStatics::GetPlayerInventoryComponent(OwningController.Get());
 	TMap<UInv_ItemDataAsset*, int32> Recipe = CurrentSkyport->GetSlices()[SelectedSkyportSliceIndex]->GetSliceDataAsset()->GetRecipe();
 			
-	bool bInventoryHasRoomForItems = InventoryComponent->TryAddRecipe(Recipe);
+	bool bInventoryHasRoomForItems = PlayerInventoryComponent->TryAddRecipe(Recipe);
 	
 	if (bInventoryHasRoomForItems == true)
 	{
@@ -432,9 +528,40 @@ void UBuilderComponent::OnCatalogueSliceSlotHovered(int Index)
 	Manifest.AssimilateInventoryFragments(DescriptionWidget);
 	
 	TMap<UInv_ItemDataAsset*, int32> Recipe = SliceDataAsset->GetRecipe();
-	TTuple<bool, TArray<FRecipeEntryResultStruct>> RecipeResult = UInv_InventoryStatics::GetPlayerInventoryComponent(OwningController.Get())->QueryRecipe(Recipe);
-	DescriptionWidget->AssimilateRecipe(Recipe, RecipeResult.Value);
-	DescriptionWidget->SetSliceDescriptionStats(SliceDataAsset->GetIntegrityModifier(), SliceDataAsset->GetEnergyModifier(), SliceDataAsset->GetVisibilityModifier());
+	TTuple<bool, TArray<FRecipeEntryResultStruct>> RecipeResult = PlayerInventoryComponent->QueryRecipe(Recipe);
+	
+	if (bAreWeInserting == true)
+	{
+		DescriptionWidget->AssimilateRecipe(Recipe, RecipeResult.Value);
+        DescriptionWidget->SetSliceDescriptionStats(SliceDataAsset->GetIntegrityModifier(), SliceDataAsset->GetEnergyModifier(), SliceDataAsset->GetVisibilityModifier());
+	}
+	else
+	{	
+		TArray<UInv_ItemDataAsset*> RecipeDataAssets;
+		Recipe.GenerateKeyArray(RecipeDataAssets);
+		
+		TArray<FRecipeEntryResultStruct> ResultStructsWithSwappedSlice;
+
+		int i = 0;
+		for (const auto& RecipeEntryResultStruct : RecipeResult.Value)
+		{
+			FRecipeEntryResultStruct NewResultStruct = RecipeEntryResultStruct;
+			for (const auto& RecipeEntry : SwappingSlice->GetRecipe())
+			{
+				if (RecipeDataAssets[i] == RecipeEntry.Key)
+				{
+					NewResultStruct.TotalAmountOfItem = NewResultStruct.TotalAmountOfItem + RecipeEntry.Value;
+				}
+				
+				ResultStructsWithSwappedSlice.Add(NewResultStruct);
+			}
+			
+			i++;
+		}
+		
+		DescriptionWidget->AssimilateRecipe(Recipe, ResultStructsWithSwappedSlice);
+		DescriptionWidget->SetSliceDescriptionStats(SliceDataAsset->GetIntegrityModifier(), SliceDataAsset->GetEnergyModifier(), SliceDataAsset->GetVisibilityModifier());
+	}
 	
 	SetItemDescriptionSizeAndPosition();
 	bHoveringOverSlot = true;
@@ -459,5 +586,17 @@ USliceItemDescription* UBuilderComponent::GetSliceDescription()
 
 void UBuilderComponent::SetItemDescriptionSizeAndPosition()
 {
-	UInv_InventoryStatics::GetPlayerInventoryComponent(OwningController.Get())->SetItemDescriptionSizeAndPosition(SliceItemDescription, BuildingMenu->GetCanvasPanel());
+	PlayerInventoryComponent->SetItemDescriptionSizeAndPosition(SliceItemDescription, BuildingMenu->GetCanvasPanel());
+}
+
+void UBuilderComponent::DebugPrintSliceRecipe(USliceDataAsset* SliceDataAsset)
+{
+	TMap<UInv_ItemDataAsset*, int32> Recipe = SliceDataAsset->GetRecipe();
+	
+	for (const auto& RecipeEntry : Recipe)
+	{
+		const FInv_TextFragment* TextFragment = RecipeEntry.Key->GetItemManifest().GetFragmentOfTypeWithTag<FInv_TextFragment>(FragmentTags::ItemNameFragment);
+		GEngine->AddOnScreenDebugMessage(-1, 4.0f, FColor::Yellow, TextFragment->GetText().ToString());	
+
+	}
 }
