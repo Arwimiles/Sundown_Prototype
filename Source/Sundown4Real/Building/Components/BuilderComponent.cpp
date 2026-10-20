@@ -383,70 +383,62 @@ void UBuilderComponent::OnConfirmButtonClicked(const FPointerEvent& MouseEvent)
 			{
 				FRecipeEntryResultStruct NewResultStruct = QueryRecipeResult.Value[i];
 				
-				for (const auto& SwappingSliceRecipeEntry : SwappingSlice->GetRecipe())
+				int32 AmountOfItemOnSwappingSlice = SwappingSlice->GetRecipe().FindRef(PendingSliceRecipeEntry.Key);
+				
+				// If the swapping slice doesn't have the item at all, do this
+				if (AmountOfItemOnSwappingSlice != 0)
 				{
-					if (PendingSliceRecipeEntry.Key == SwappingSliceRecipeEntry.Key)
-					{
-						TTuple<UInv_ItemDataAsset*, int32> ItemsToGiveBack;
-						ItemsToGiveBack.Key = SwappingSliceRecipeEntry.Key;
-						ItemsToGiveBack.Value = 0;
-						
-						AmountOfEachItemWithSwap[i] = AmountOfEachItemWithSwap[i] + SwappingSliceRecipeEntry.Value;
-						if (AmountOfEachItemWithSwap[i] < PendingSliceRecipeEntry.Value)
-						{
-							bCanCraftItem = false;
-							break;
-						}
-						
-						// Shortens the amount of items we need to take from the players inventory based on the amount of that item the swapping slice has
-						
-						if (SwappingSliceRecipeEntry.Value >= PendingSliceRecipeEntry.Value)
-						{
-							for (int j = 0; j < PendingSliceRecipeEntry.Value; j++)
-			                {
-			                    int LastIndex = NewResultStruct.ItemsNeededForEntry.Num() - 1;
-			                    
-			                    // If this array can be trimmed anymore, do so
-			                    if (LastIndex >= 0)
-			                    {
-			                        NewResultStruct.ItemsNeededForEntry.RemoveAt(LastIndex);
-			                    }
-			                    // If it can't, that means we're not taking any of this item from the player now, can we add some though?
-			                    else
-			                    {
-			                        ItemsToGiveBack.Value++;
-			                    }
-			                }
-						}
-						LeftoverItemsToGiveBack.Add(ItemsToGiveBack);
-					}
+					TTuple<UInv_ItemDataAsset*, int32> ItemsToGiveBack;
+	                ItemsToGiveBack.Key = PendingSliceRecipeEntry.Key;
+	                ItemsToGiveBack.Value = 0;
+	                
+	                AmountOfEachItemWithSwap[i] = AmountOfEachItemWithSwap[i] + AmountOfItemOnSwappingSlice;
+	                if (AmountOfEachItemWithSwap[i] < PendingSliceRecipeEntry.Value)
+	                {
+	                    bCanCraftItem = false;
+	                    break;
+	                }
+	                
+	                // Shortens the amount of items we need to take from the players inventory based on the amount of that item the swapping slice has
+                    		
+	                if (AmountOfItemOnSwappingSlice >= PendingSliceRecipeEntry.Value)
+	                {
+	                    for (int j = 0; j < PendingSliceRecipeEntry.Value; j++)
+	                    {
+                    		int LastIndex = NewResultStruct.ItemsNeededForEntry.Num() - 1;
+	                                
+                    		// If this array can be trimmed anymore, do so
+                    		if (LastIndex >= 0)
+                    		{
+                    			NewResultStruct.ItemsNeededForEntry.RemoveAt(LastIndex);
+                    		}
+                    		// If it can't, that means we're not taking any of this item from the player now, can we add some though?
+                    		else
+                    		{
+                    			ItemsToGiveBack.Value++;
+                    		}
+	                    }
+	                }
+					
+	                LeftoverItemsToGiveBack.Add(ItemsToGiveBack);
 				}
+				
 				RevisedEntryResultStructs.Add(NewResultStruct);
 				i++;
 			}
-			
+				
 			// Look for SwappedSliceItemTypes which the new slice doesn't have so we can add those items to the player
-			
 			
 			for (const auto& SwappingSliceRecipeEntry : SwappingSlice->GetRecipe())
 			{
-				bool bFoundPendingSliceWithSameType = false;
+				int32 AmountOfItemOnPendingSlice = PendingSlice->GetSliceDataAsset()->GetRecipe().FindRef(SwappingSliceRecipeEntry.Key);
 				
-				for (const auto& PendingSliceRecipeEntry : PendingSlice->GetSliceDataAsset()->GetRecipe())
-				{
-					if (PendingSliceRecipeEntry.Key == SwappingSliceRecipeEntry.Key)
-					{
-						bFoundPendingSliceWithSameType = true;
-					}
-				}
-				
-				if (bFoundPendingSliceWithSameType == false)
+				// If the swapping slice doesn't have the item at all, do this
+				if (AmountOfItemOnPendingSlice == 0)
 				{
 					LeftoverItemsToGiveBack.Add(SwappingSliceRecipeEntry);
 				}
 			}
-			
-			
 			
 			if (bCanCraftItem == true)
 			{
