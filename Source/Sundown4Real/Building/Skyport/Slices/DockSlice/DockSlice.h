@@ -4,7 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "Building/Interfaces/SliceInterface/SliceInterface.h"
-#include "Building/Slices/BaseSlice/BaseSkyportSlice.h"
+#include "Building/Skyport/Slices/BaseSlice/BaseSkyportSlice.h"
 #include "DockSlice.generated.h"
 
 class UCapsuleComponent;

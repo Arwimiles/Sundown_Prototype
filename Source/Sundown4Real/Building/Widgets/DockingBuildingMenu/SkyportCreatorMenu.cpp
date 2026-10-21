@@ -5,7 +5,9 @@
 
 #include "AssetRegistry/AssetRegistryModule.h"
 #include "Building/DataAssets/SliceDataAsset/SliceDataAsset.h"
+#include "Building/Widgets/SliceItemDescription/SliceItemDescription.h"
 #include "Building/Widgets/SliceMenuSlot/SliceMenuSlot.h"
+#include "Components/CanvasPanel.h"
 #include "Components/WrapBox.h"
 #include "Inventory/Crafting/Structs/RecipeEntryResultStruct/RecipeEntryResultStruct.h"
 #include "Inventory/InventoryManagement/Components/PlayerInventoryComponent/Inv_PlayerInventoryComponent.h"
@@ -20,6 +22,18 @@ void USkyportCreatorMenu::NativeOnInitialized()
 	
 	InventoryComponent = UInv_InventoryStatics::GetPlayerInventoryComponent(GetOwningPlayer());
 	InitializeDockingList();
+	
+	SliceItemDescription = CreateWidget<USliceItemDescription>(GetOwningPlayer(), SliceItemDescriptionClass);
+	SliceItemDescription->SetVisibility(ESlateVisibility::Collapsed);
+	CanvasPanel->AddChild(SliceItemDescription);
+}
+
+void USkyportCreatorMenu::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
+{
+	Super::NativeTick(MyGeometry, InDeltaTime);
+	
+	if (bHoveringOverSlot) InventoryComponent->SetItemDescriptionSizeAndPosition(SliceItemDescription, CanvasPanel);
+
 }
 
 void USkyportCreatorMenu::InitializeDockingList()
@@ -52,6 +66,7 @@ void USkyportCreatorMenu::InitializeDockingList()
 		DockingSlot->SetSliceName(TextFragment->GetText());
 		DockingSlot->SliceSlotClicked.AddDynamic(this, &ThisClass::DockingSlotClicked);
 		DockingSlot->SliceSlotHovered.AddDynamic(this, &ThisClass::DockingSlotHovered);
+		DockingSlot->SliceSlotUnhovered.AddDynamic(this, &ThisClass::DockingSlotUnhovered);
 		WrapBox_Docking->AddChild(DockingSlot);
 		
 		Index++;
@@ -76,17 +91,24 @@ void USkyportCreatorMenu::DockingSlotClicked(int Index, const FPointerEvent& Mou
 
 void USkyportCreatorMenu::DockingSlotHovered(int Index)
 {
-	// TODO: CraftingItemDescription->ClearRecipeEntries();
-	// TODO: CraftingItemDescription->SetVisibility(ESlateVisibility::Visible);
+	bHoveringOverSlot = true;
 	
-	USliceDataAsset* CraftedItemDataAsset = DockingDataAssets[Index];
+	USliceDataAsset* SliceDataAsset = DockingDataAssets[Index];
 	
-	const auto& Manifest = CraftedItemDataAsset->GetItemManifest();
-	// TODO: Manifest.AssimilateInventoryFragments(CraftingItemDescription.Get());
+	const auto& Manifest = SliceDataAsset->GetItemManifest();
+	SliceItemDescription->SetVisibility(ESlateVisibility::HitTestInvisible);
+	Manifest.AssimilateInventoryFragments(SliceItemDescription);
 	
-	TMap<UInv_ItemDataAsset*, int32> Recipe = CraftedItemDataAsset->GetRecipe();
-
+	TMap<UInv_ItemDataAsset*, int32> Recipe = SliceDataAsset->GetRecipe();
 	QueryRecipeResult = InventoryComponent->QueryRecipe(Recipe);
 	
+	SliceItemDescription->AssimilateRecipe(Recipe, QueryRecipeResult.Value);
+    SliceItemDescription->SetSliceDescriptionStats(SliceDataAsset->GetIntegrityModifier(), SliceDataAsset->GetEnergyModifier(), SliceDataAsset->GetVisibilityModifier());
+}
+
+void USkyportCreatorMenu::DockingSlotUnhovered()
+{
+	SliceItemDescription->SetVisibility(ESlateVisibility::Collapsed);
+	bHoveringOverSlot = false;
 }
 

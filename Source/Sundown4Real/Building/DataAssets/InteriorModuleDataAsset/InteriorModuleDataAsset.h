@@ -20,6 +20,8 @@ class SUNDOWN4REAL_API UInteriorModuleDataAsset : public UBuildingDataAsset
 	
 public:
 	
+	EInteriorModuleType GetModuleType() const { return ModuleType; };
+	
 private:
 	
 	UPROPERTY(EditAnywhere, Category = "Building")

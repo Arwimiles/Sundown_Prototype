@@ -7,6 +7,8 @@
 #include "Blueprint/UserWidget.h"
 #include "SkyportCreatorMenu.generated.h"
 
+class UCanvasPanel;
+class USliceItemDescription;
 struct FRecipeEntryResultStruct;
 class AShipPawn;
 class UInv_InventoryItem;
@@ -28,10 +30,13 @@ public:
 	void SetShipReference(AShipPawn* Ship);
 	
 	virtual void NativeOnInitialized() override;
+	virtual void NativeTick(const FGeometry& MyGeometry, float InDeltaTime) override;
 	
 	FCreateSkyport CreateSkyport;
 	
 private:
+	
+	bool bHoveringOverSlot { false };
 	
 	TWeakObjectPtr<UInv_PlayerInventoryComponent> InventoryComponent;
 	TWeakObjectPtr<AShipPawn> ShipPawn;
@@ -44,6 +49,9 @@ private:
 	UFUNCTION()
 	void DockingSlotHovered(int Index);
 	
+	UFUNCTION()
+	void DockingSlotUnhovered();
+	
 	UPROPERTY()
 	TArray<USliceDataAsset*> DockingDataAssets;
 	
@@ -53,10 +61,19 @@ private:
 	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UWrapBox> WrapBox_Docking;
 	
+	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UCanvasPanel> CanvasPanel;
+	
 	UPROPERTY(EditAnywhere, Category = "Building")
 	FGameplayTag DockingRoofType;
 	
 	UPROPERTY(EditAnywhere, Category = "Building")
 	TSubclassOf<USliceMenuSlot> SliceMenuSlotClass;
+	
+	UPROPERTY()
+	TObjectPtr<USliceItemDescription> SliceItemDescription;
+	
+	UPROPERTY(EditAnywhere, Category = "Inventory")
+	TSubclassOf<USliceItemDescription> SliceItemDescriptionClass;
 	
 };

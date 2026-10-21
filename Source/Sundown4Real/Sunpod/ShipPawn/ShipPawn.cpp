@@ -3,7 +3,7 @@
 
 #include "ShipPawn.h"
 
-#include "Building/SkyportParent/SkyportParent.h"
+#include "Building/Skyport/SkyportParent/SkyportParent.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameModes/SkyGameMode/SkyGameMode.h"

@@ -3,10 +3,9 @@
 
 #include "SkyportBuildingTerminal.h"
 
-#include "Building/Components/BuilderComponent.h"
-#include "Building/SkyportParent/SkyportParent.h"
+#include "Building/Skyport/Components/BuilderComponent.h"
+#include "Building/Skyport/SkyportParent/SkyportParent.h"
 #include "Interaction/Component/InteractorComponent.h"
-#include "Inventory/InventoryManagement/Components/PlayerInventoryComponent/Inv_PlayerInventoryComponent.h"
 #include "Inventory/InventoryManagement/Utils/Inv_InventoryStatics.h"
 
 

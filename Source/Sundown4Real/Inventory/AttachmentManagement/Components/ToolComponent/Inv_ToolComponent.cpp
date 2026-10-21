@@ -30,6 +30,7 @@ void UInv_ToolComponent::ToolEquipped(UInv_InventoryItem* EquippedItem)
 	
 	if (!OwningSkeletalMesh.IsValid()) return;
 	AInv_ToolActor* SpawnedEquipActor = SpawnEquippedActor(ToolFragment, ItemManifest, OwningSkeletalMesh.Get());
+	SpawnedEquipActor->SetOwningPlayerController(OwningPlayerController);
 	
 	EquippedActor = SpawnedEquipActor;
 }

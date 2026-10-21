@@ -15,6 +15,7 @@ namespace GameItems
 		UE_DECLARE_GAMEPLAY_TAG_EXTERN(Beacon)
 		UE_DECLARE_GAMEPLAY_TAG_EXTERN(SonicTuner)
 		UE_DECLARE_GAMEPLAY_TAG_EXTERN(MotionTracker)
+		UE_DECLARE_GAMEPLAY_TAG_EXTERN(Builder)
 	}
 	namespace Resources
 	{

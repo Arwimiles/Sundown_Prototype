@@ -1,0 +1,175 @@
+﻿// Fill out your copyright notice in the Description page of Project Settings.
+
+
+#include "ToolBuilder.h"
+
+#include "Building/DataAssets/InteriorModuleDataAsset/InteriorModuleDataAsset.h"
+
+namespace LineTraceDefs
+{
+	const TCHAR* DefaultTraceLineName = TEXT("Skyport");
+	// Set trace channel to the interaction trace channel
+	const ECollisionChannel DefaultInteractionCollisionChannel = ECollisionChannel::ECC_GameTraceChannel3;
+}
+
+// Sets default values
+AToolBuilder::AToolBuilder()
+{
+	// Set this actor to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
+	PrimaryActorTick.bCanEverTick = true;
+}
+
+// Called when the game starts or when spawned
+void AToolBuilder::BeginPlay()
+{
+	Super::BeginPlay();
+	
+}
+
+// Called every frame
+void AToolBuilder::Tick(float DeltaTime)
+{
+	Super::Tick(DeltaTime);
+	
+	if (IsValid(PendingBuilding))
+    {
+    	SetBuildingLocation();
+    }
+}
+
+bool AToolBuilder::GetCanPlaceBuilding() const
+{
+	if (PendingBuilding->GetClass()->ImplementsInterface(UBuildingInterface::StaticClass()))
+	{
+		bool bBuildingIsNotColliding = Execute_CanPlaceBuilding(PendingBuilding);
+		
+		if (bBuildingIsNotColliding && bBuildingOnCorrectSurface)
+		{
+			return true;
+		}
+		return false;
+	}
+	return false;
+}
+
+void AToolBuilder::PrimaryUseTool()
+{
+	if (IsValid(PendingBuilding))
+	{
+		bool bCanPlaceBuilding = GetCanPlaceBuilding();
+		if (bCanPlaceBuilding == true)
+		{
+			if (PendingBuilding->GetClass()->ImplementsInterface(UBuildingInterface::StaticClass()))
+	        {
+	            Execute_PlaceBuilding(PendingBuilding);
+	        }
+	        
+	        PendingBuilding = nullptr;
+		}
+	}
+	else
+	{
+		SpawnNewInteriorModule(DebugDataAsset);
+	}
+}
+
+void AToolBuilder::SpawnNewInteriorModule(UInteriorModuleDataAsset* InteriorModuleDataAsset)
+{
+	PendingBuilding = GetWorld()->SpawnActor<AActor>(InteriorModuleDataAsset->GetItemManifest().GetActorClass(), GetActorTransform());
+
+	
+	switch (InteriorModuleDataAsset->GetModuleType())
+	{
+	case EInteriorModuleType::Floor:
+		PendingBuildingType = EPendingBuildingType::Floor;
+		break;
+	case EInteriorModuleType::Wall:
+		PendingBuildingType = EPendingBuildingType::Wall;
+		break;
+	}
+}
+
+void AToolBuilder::SpawnNewExteriorStructure(UExteriorStructureDataAsset* ExteriorStructureDataAsset)
+{
+	PendingBuildingType = EPendingBuildingType::Exterior;
+}
+
+void AToolBuilder::SetBuildingLocation()
+{
+	FHitResult OutHit = RaycastSkyport();
+	
+	// Make sure we actually hit something
+	if (OutHit.Location != FVector(0,0,0))
+	{
+		PendingBuilding->SetActorLocation(OutHit.Location);
+		
+		if (PendingBuildingType == EPendingBuildingType::Wall)
+		{
+			PendingBuilding->SetActorRotation(OutHit.ImpactNormal.Rotation());
+		}
+		
+		if (OutHit.ImpactNormal.Z < 0 + NormalTolerance)
+		{
+			if (PendingBuildingType == EPendingBuildingType::Wall) bBuildingOnCorrectSurface = false;
+			else if (PendingBuildingType == EPendingBuildingType::Floor) bBuildingOnCorrectSurface = true;
+		}
+		else if (OutHit.ImpactNormal.Z > 1 - NormalTolerance)
+		{
+			if (PendingBuildingType == EPendingBuildingType::Wall) bBuildingOnCorrectSurface = true;
+			else if (PendingBuildingType == EPendingBuildingType::Floor) bBuildingOnCorrectSurface = false;
+		}
+		else
+		{
+			bBuildingOnCorrectSurface = false;
+		}
+	}
+	else
+	{
+		// Put the building in front of the player
+		
+		FVector camLoc;
+		FRotator camRot;
+		OwningPlayerController->GetPlayerViewPoint(camLoc, camRot);
+		const FVector TraceStart = camLoc;
+		const FVector Direction = camRot.Vector();
+		const FVector TraceEnd = TraceStart + (Direction * HoverLocationDistance);
+		
+		PendingBuilding->SetActorLocationAndRotation(TraceEnd, camRot);
+		bBuildingOnCorrectSurface = false;
+	}
+	
+}
+
+
+FHitResult AToolBuilder::RaycastSkyport() const
+{
+	if (OwningPlayerController.IsValid())
+	{
+		FVector camLoc;
+		FRotator camRot;
+		OwningPlayerController->GetPlayerViewPoint(camLoc, camRot);
+		const FVector TraceStart = camLoc;
+		const FVector Direction = camRot.Vector();
+		const FVector TraceEnd = TraceStart + (Direction * MaxInteractionRange);
+
+		FCollisionQueryParams TraceParams(LineTraceDefs::DefaultTraceLineName, true, (OwningPlayerController.Get()));
+		TraceParams.bDebugQuery = true;
+		TraceParams.bReturnPhysicalMaterial = false;
+		TraceParams.bTraceComplex = true;
+		
+		FHitResult OutHit(ForceInit);
+		
+		GetWorld()->LineTraceSingleByChannel
+		(
+			OutHit,
+			TraceStart, 
+			TraceEnd,
+			LineTraceDefs::DefaultInteractionCollisionChannel, 
+			TraceParams
+		);
+		
+		return OutHit;
+	}
+	
+	return FHitResult();
+}

@@ -6,8 +6,8 @@
 #include "Camera/CameraComponent.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "Building/DataAssets/SliceDataAsset/SliceDataAsset.h"
-#include "Building/Elevator/Elevator/Elevator.h"
-#include "Building/Slices/BaseSlice/BaseSkyportSlice.h"
+#include "Building/Skyport/Elevator/Elevator/Elevator.h"
+#include "Building/Skyport/Slices/BaseSlice/BaseSkyportSlice.h"
 #include "GameModes/SkyGameMode/SkyGameMode.h"
 
 

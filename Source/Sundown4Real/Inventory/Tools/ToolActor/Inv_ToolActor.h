@@ -15,16 +15,21 @@ class SUNDOWN4REAL_API AInv_ToolActor : public AActor
 	GENERATED_BODY()
 
 public:
+	
 	AInv_ToolActor();
 	virtual void Tick(float DeltaTime) override;
 	void SetToolFragment(FInv_ToolFragment* Fragment);
 	virtual void PrimaryUseTool() {}
 	virtual void SecondaryUseTool() {}
 	bool HasAttachment(FGameplayTag AttachmentTag) const;
+	void SetOwningPlayerController(const TWeakObjectPtr<APlayerController> Controller) { OwningPlayerController = Controller; }
 	
 protected:
+	
 	void SetToolEnergy(float Energy) const;
 	float GetToolEnergy() const;
+	
+	TWeakObjectPtr<APlayerController> OwningPlayerController;
 	
 private:
 	

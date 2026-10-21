@@ -13,6 +13,7 @@ namespace GameItems
 		UE_DEFINE_GAMEPLAY_TAG(Beacon, "GameItems.Tools.Beacon")
 		UE_DEFINE_GAMEPLAY_TAG(SonicTuner, "GameItems.Tools.SonicTuner")
 		UE_DEFINE_GAMEPLAY_TAG(MotionTracker, "GameItems.Tools.MotionTracker")
+		UE_DEFINE_GAMEPLAY_TAG(Builder, "GameItems.Tools.Builder")
 	}
 	namespace Resources
 	{

@@ -613,7 +613,7 @@ void UInv_PlayerInventoryComponent::SelectHotbarSlot(int32 HotbarIndex)
 	if (bCraftingMenuOpen) return;
 
 	// Do WILDLY different things depending on if we're selecting a slot while playing the game or while in the inventory, trying to quick assign
-	if (bInventoryMenuOpen)
+	if (bPlayerMenuOpen)
 	{
 		if (!ItemHoveringOver.IsValid()) return;
 		UInv_InventoryItem* Item = ItemHoveringOver.Get();

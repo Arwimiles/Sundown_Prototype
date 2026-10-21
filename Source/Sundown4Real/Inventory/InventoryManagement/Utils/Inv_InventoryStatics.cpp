@@ -3,7 +3,7 @@
 
 #include "Inventory/InventoryManagement/Utils/Inv_InventoryStatics.h"
 
-#include "Building/Components/BuilderComponent.h"
+#include "Building/Skyport/Components/BuilderComponent.h"
 #include "GameFramework/PlayerController.h"
 #include "Interaction/Component/InteractorComponent.h"
 #include "Inventory/InventoryManagement/Components/PlayerInventoryComponent/Inv_PlayerInventoryComponent.h"
