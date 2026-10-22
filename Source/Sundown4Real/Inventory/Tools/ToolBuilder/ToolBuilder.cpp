@@ -80,10 +80,18 @@ void AToolBuilder::PrimaryUseTool()
 	}
 }
 
+void AToolBuilder::AxisUseTool(float InputValue)
+{
+	int NewRotation = BuildingRotation - (RotationIncrements * InputValue);
+	
+	NewRotation = FMath::WrapExclusive(NewRotation, 0, 360);
+	
+	BuildingRotation = NewRotation;
+}
+
 void AToolBuilder::SpawnNewInteriorModule(UInteriorModuleDataAsset* InteriorModuleDataAsset)
 {
 	PendingBuilding = GetWorld()->SpawnActor<AActor>(InteriorModuleDataAsset->GetItemManifest().GetActorClass(), GetActorTransform());
-
 	
 	switch (InteriorModuleDataAsset->GetModuleType())
 	{
@@ -94,15 +102,27 @@ void AToolBuilder::SpawnNewInteriorModule(UInteriorModuleDataAsset* InteriorModu
 		PendingBuildingType = EPendingBuildingType::Wall;
 		break;
 	}
+	
+	BuildingRotation = 0;
 }
 
 void AToolBuilder::SpawnNewExteriorStructure(UExteriorStructureDataAsset* ExteriorStructureDataAsset)
 {
 	PendingBuildingType = EPendingBuildingType::Exterior;
+	
+	BuildingRotation = 0;
 }
 
 void AToolBuilder::SetBuildingLocation()
 {
+	FVector camLoc;
+	FRotator camRot;
+	OwningPlayerController->GetPlayerViewPoint(camLoc, camRot);
+	const FVector TraceStart = camLoc;
+	const FVector Direction = camRot.Vector();
+	const FVector TraceEnd = TraceStart + (Direction * HoverLocationDistance);
+	
+	
 	FHitResult OutHit = RaycastSkyport();
 	
 	// Make sure we actually hit something
@@ -110,38 +130,43 @@ void AToolBuilder::SetBuildingLocation()
 	{
 		PendingBuilding->SetActorLocation(OutHit.Location);
 		
-		if (PendingBuildingType == EPendingBuildingType::Wall)
-		{
-			PendingBuilding->SetActorRotation(OutHit.ImpactNormal.Rotation());
-		}
-		
 		if (OutHit.ImpactNormal.Z < (0 + NormalTolerance))
 		{
-			if (PendingBuildingType == EPendingBuildingType::Wall) bBuildingOnCorrectSurface = true;
-			else if (PendingBuildingType == EPendingBuildingType::Floor) bBuildingOnCorrectSurface = false;
+			if (PendingBuildingType == EPendingBuildingType::Wall)
+			{
+				bBuildingOnCorrectSurface = true;
+				PendingBuilding->SetActorRotation(OutHit.ImpactNormal.Rotation());
+			}
+			else if (PendingBuildingType == EPendingBuildingType::Floor)
+			{
+				bBuildingOnCorrectSurface = false;
+				PendingBuilding->SetActorRotation(FRotator(0, camRot.Yaw + BuildingRotation, 0));
+			}
 		}
 		else if (OutHit.ImpactNormal.Z > (1 - NormalTolerance))
 		{
-			if (PendingBuildingType == EPendingBuildingType::Wall) bBuildingOnCorrectSurface = false;
-			else if (PendingBuildingType == EPendingBuildingType::Floor) bBuildingOnCorrectSurface = true;
+			if (PendingBuildingType == EPendingBuildingType::Wall)
+			{
+				bBuildingOnCorrectSurface = false;
+				PendingBuilding->SetActorRotation(FRotator(0, camRot.Yaw + BuildingRotation, 0));
+			}
+			else if (PendingBuildingType == EPendingBuildingType::Floor)
+			{
+				bBuildingOnCorrectSurface = true;
+				PendingBuilding->SetActorRotation(FRotator(0, camRot.Yaw + BuildingRotation, 0));
+			}
 		}
 		else
 		{
 			bBuildingOnCorrectSurface = false;
+			PendingBuilding->SetActorRotation(FRotator(0, camRot.Yaw + BuildingRotation, 0));
 		}
 	}
 	else
 	{
 		// Put the building in front of the player
 		
-		FVector camLoc;
-		FRotator camRot;
-		OwningPlayerController->GetPlayerViewPoint(camLoc, camRot);
-		const FVector TraceStart = camLoc;
-		const FVector Direction = camRot.Vector();
-		const FVector TraceEnd = TraceStart + (Direction * HoverLocationDistance);
-		
-		PendingBuilding->SetActorLocationAndRotation(TraceEnd, FRotator(0, camRot.Yaw, 0));
+		PendingBuilding->SetActorLocationAndRotation(TraceEnd, FRotator(0, camRot.Yaw + BuildingRotation, 0));
 		bBuildingOnCorrectSurface = false;
 	}
 	

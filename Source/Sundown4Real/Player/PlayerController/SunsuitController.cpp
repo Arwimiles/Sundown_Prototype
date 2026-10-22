@@ -97,6 +97,11 @@ void ASunsuitController::SecondaryUseTool()
 	ToolComponent->SecondaryUseTool();
 }
 
+void ASunsuitController::AxisUseTool(float InputValue)
+{
+	if (!ToolComponent.IsValid()) return;
+	ToolComponent->AxisUseTool(InputValue);
+}
 
 void ASunsuitController::PauseGame()
 {

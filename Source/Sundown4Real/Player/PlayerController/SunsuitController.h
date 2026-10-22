@@ -42,6 +42,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Tools")
 	void SecondaryUseTool();
 	
+	UFUNCTION(BlueprintCallable, Category = "Tools")
+	void AxisUseTool(float InputValue);
+	
 	UHUDWidget* GetHUDWidget() {return HUDWidget; }
 	
 	void ActivateUI();

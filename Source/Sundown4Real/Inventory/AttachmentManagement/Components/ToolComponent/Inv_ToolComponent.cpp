@@ -115,3 +115,9 @@ void UInv_ToolComponent::SecondaryUseTool()
 	if (!IsValid(EquippedActor)) return;
 	EquippedActor->SecondaryUseTool();
 }
+
+void UInv_ToolComponent::AxisUseTool(float InputValue)
+{
+	if (!IsValid(EquippedActor)) return;
+	EquippedActor->AxisUseTool(InputValue);
+}

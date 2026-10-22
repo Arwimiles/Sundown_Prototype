@@ -43,7 +43,7 @@ private:
 	
 	bool bCanPlaceBuilding;
 	bool bBuildingOnCorrectSurface;
-	
+	int BuildingRotation;
 	EPendingBuildingType PendingBuildingType;
 
 	UPROPERTY()
@@ -56,12 +56,16 @@ private:
 	float HoverLocationDistance;
 	
 	UPROPERTY(EditAnywhere, Category = "Building")
+	float RotationIncrements;
+	
+	UPROPERTY(EditAnywhere, Category = "Building")
 	double NormalTolerance { .003 };
 	
 	UPROPERTY(EditAnywhere, Category = "Building")
 	UInteriorModuleDataAsset* DebugDataAsset;
 	
 	virtual void PrimaryUseTool() override;
+	virtual void AxisUseTool(float InputValue) override;
 	
 	FHitResult RaycastSkyport() const;
 	void DetermineIfBuildingIsPlaceable();

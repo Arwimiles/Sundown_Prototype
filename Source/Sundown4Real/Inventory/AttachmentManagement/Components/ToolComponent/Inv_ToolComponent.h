@@ -22,6 +22,7 @@ public:
 	
 	void PrimaryUseTool();
 	void SecondaryUseTool();
+	void AxisUseTool(float InputValue);
 
 protected:
 	// Called when the game starts

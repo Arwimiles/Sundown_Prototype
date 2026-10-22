@@ -21,6 +21,7 @@ public:
 	void SetToolFragment(FInv_ToolFragment* Fragment);
 	virtual void PrimaryUseTool() {}
 	virtual void SecondaryUseTool() {}
+	virtual void AxisUseTool(float InputValue) {}
 	bool HasAttachment(FGameplayTag AttachmentTag) const;
 	void SetOwningPlayerController(const TWeakObjectPtr<APlayerController> Controller) { OwningPlayerController = Controller; }
 	
