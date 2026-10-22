@@ -14,7 +14,7 @@ class AShipPawn;
 class UInv_InventoryItem;
 class UInv_PlayerInventoryComponent;
 class UWrapBox;
-class USliceMenuSlot;
+class UBuildingMenuSlot;
 class USliceDataAsset;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FCreateSkyport, USliceDataAsset*, DockingDataAsset);
@@ -56,7 +56,7 @@ private:
 	TArray<USliceDataAsset*> DockingDataAssets;
 	
 	UPROPERTY()
-	TArray<TObjectPtr<USliceMenuSlot>> DockingSlots;
+	TArray<TObjectPtr<UBuildingMenuSlot>> DockingSlots;
 	
 	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UWrapBox> WrapBox_Docking;
@@ -68,7 +68,7 @@ private:
 	FGameplayTag DockingRoofType;
 	
 	UPROPERTY(EditAnywhere, Category = "Building")
-	TSubclassOf<USliceMenuSlot> SliceMenuSlotClass;
+	TSubclassOf<UBuildingMenuSlot> SliceMenuSlotClass;
 	
 	UPROPERTY()
 	TObjectPtr<USliceItemDescription> SliceItemDescription;

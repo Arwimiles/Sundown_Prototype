@@ -6,7 +6,7 @@
 #include "Components/ScrollBox.h"
 #include "Components/VerticalBox.h"
 #include "Building/Widgets/SkyportBuilderButton/SkyportBuilderButton.h"
-#include "Building/Widgets/SliceMenuSlot/SliceMenuSlot.h"
+#include "Building/Widgets/BuildingSlot/BuildingMenuSlot.h"
 
 void UBuildingMenu::NativeOnInitialized()
 {
@@ -35,12 +35,12 @@ void UBuildingMenu::AddWidgetToSkyportSliceVerticalBox(UUserWidget* Widget)
 	VerticalBox_SkyportSlices->AddChild(Widget);
 }
 
-void UBuildingMenu::AddMenuSliceToMainScrollBox(USliceMenuSlot* SliceSlot)
+void UBuildingMenu::AddMenuSliceToMainScrollBox(UBuildingMenuSlot* SliceSlot)
 {
 	ScrollBox_MainSlices->AddChild(SliceSlot);
 }
 
-void UBuildingMenu::AddMenuSliceToBaseScrollBox(USliceMenuSlot* SliceSlot)
+void UBuildingMenu::AddMenuSliceToBaseScrollBox(UBuildingMenuSlot* SliceSlot)
 {
 	ScrollBox_BaseSlices->AddChild(SliceSlot);
 }

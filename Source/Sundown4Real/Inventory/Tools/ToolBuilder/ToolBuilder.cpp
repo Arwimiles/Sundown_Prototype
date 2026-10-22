@@ -3,7 +3,9 @@
 
 #include "ToolBuilder.h"
 
+#include "Blueprint/UserWidget.h"
 #include "Building/DataAssets/InteriorModuleDataAsset/InteriorModuleDataAsset.h"
+#include "Building/Widgets/ToolBuilderMenu/ToolBuilderMenu.h"
 
 namespace LineTraceDefs
 {
@@ -36,6 +38,16 @@ void AToolBuilder::Tick(float DeltaTime)
     	SetBuildingLocation();
 		DetermineIfBuildingIsPlaceable();
     }
+}
+
+void AToolBuilder::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{	
+	if (EndPlayReason == EEndPlayReason::Destroyed)
+	{
+		ToolBuilderMenu->RemoveFromParent();
+	}
+	
+	Super::EndPlay(EndPlayReason);
 }
 
 void AToolBuilder::DetermineIfBuildingIsPlaceable()
@@ -74,10 +86,23 @@ void AToolBuilder::PrimaryUseTool()
 	        PendingBuilding = nullptr;
 		}
 	}
+}
+
+void AToolBuilder::SecondaryUseTool()
+{
+	// If we have a pending slice, cancel that
+	
+	if (IsValid(PendingBuilding))
+	{
+		PendingBuilding->Destroy();
+		PendingBuilding = nullptr;
+	}
 	else
 	{
-		SpawnNewInteriorModule(DebugDataAsset);
+		ToggleMenu();
 	}
+	
+	// Else, toggle the building menu
 }
 
 void AToolBuilder::AxisUseTool(float InputValue)
@@ -172,7 +197,6 @@ void AToolBuilder::SetBuildingLocation()
 	
 }
 
-
 FHitResult AToolBuilder::RaycastSkyport() const
 {
 	if (OwningPlayerController.IsValid())
@@ -204,4 +228,43 @@ FHitResult AToolBuilder::RaycastSkyport() const
 	}
 	
 	return FHitResult();
+}
+
+void AToolBuilder::ToggleMenu()
+{
+	if (bBuilderMenuOpen == true)
+	{
+		CloseMenu();
+	}
+	else
+	{
+		OpenMenu();
+	}
+}
+
+void AToolBuilder::OpenMenu()
+{
+	GetBuilderMenu()->ShowInteriorUtility();
+	GetBuilderMenu()->SetVisibility(ESlateVisibility::Visible);
+	
+	bBuilderMenuOpen = true;
+}
+
+void AToolBuilder::CloseMenu()
+{
+	GetBuilderMenu()->SetVisibility(ESlateVisibility::Collapsed);
+	
+	bBuilderMenuOpen = false;
+}
+
+UToolBuilderMenu* AToolBuilder::GetBuilderMenu()
+{
+	if (IsValid(ToolBuilderMenu)) return ToolBuilderMenu;
+	
+	UToolBuilderMenu* Menu = CreateWidget<UToolBuilderMenu>(OwningPlayerController.Get(), ToolBuilderMenuClass);
+	Menu->AddToViewport();
+	
+	ToolBuilderMenu = Menu;
+	
+	return ToolBuilderMenu;
 }

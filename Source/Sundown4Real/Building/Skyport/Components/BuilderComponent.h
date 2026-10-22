@@ -8,12 +8,12 @@
 #include "BuilderComponent.generated.h"
 
 
+class UBuildingMenuSlot;
 class UInv_PlayerInventoryComponent;
 class USliceItemDescription;
 class ABaseSkyportSlice;
 class UInsertButton;
 class USkyportSliceSlot;
-class USliceMenuSlot;
 class ABuildingPlayerController;
 class UBuildingMenu;
 class ASkyportParent;
@@ -129,7 +129,7 @@ private:
 	TArray<USliceDataAsset*> SliceDataAssets;	
 	
 	UPROPERTY(EditAnywhere, Category = "Building")
-	TSubclassOf<USliceMenuSlot> SliceSlotClass;
+	TSubclassOf<UBuildingMenuSlot> SliceSlotClass;
 	
 	UPROPERTY()
 	TArray<UInsertButton*> InsertButtons;

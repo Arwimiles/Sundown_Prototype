@@ -7,6 +7,7 @@
 #include "Inventory/Tools/ToolActor/Inv_ToolActor.h"
 #include "ToolBuilder.generated.h"
 
+class UToolBuilderMenu;
 class UExteriorStructureDataAsset;
 class UInteriorModuleDataAsset;
 
@@ -29,6 +30,8 @@ public:
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
 	
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
+	
 	UFUNCTION(BlueprintCallable, Category = "Building")
 	void SpawnNewInteriorModule(UInteriorModuleDataAsset* InteriorModuleDataAsset);
 	
@@ -41,6 +44,20 @@ protected:
 
 private:
 	
+	virtual void PrimaryUseTool() override;
+    virtual void SecondaryUseTool() override;
+    virtual void AxisUseTool(float InputValue) override;
+    
+    FHitResult RaycastSkyport() const;
+    void DetermineIfBuildingIsPlaceable();
+    void SetBuildingLocation();
+	
+	void ToggleMenu();
+	void OpenMenu();
+	void CloseMenu();
+	UToolBuilderMenu* GetBuilderMenu();
+	
+	bool bBuilderMenuOpen;
 	bool bCanPlaceBuilding;
 	bool bBuildingOnCorrectSurface;
 	int BuildingRotation;
@@ -64,11 +81,10 @@ private:
 	UPROPERTY(EditAnywhere, Category = "Building")
 	UInteriorModuleDataAsset* DebugDataAsset;
 	
-	virtual void PrimaryUseTool() override;
-	virtual void AxisUseTool(float InputValue) override;
+	UPROPERTY(EditAnywhere, Category = "Building")
+	TSubclassOf<UToolBuilderMenu> ToolBuilderMenuClass;
 	
-	FHitResult RaycastSkyport() const;
-	void DetermineIfBuildingIsPlaceable();
-	void SetBuildingLocation();
-
+	UPROPERTY()
+	TObjectPtr<UToolBuilderMenu> ToolBuilderMenu;
+	
 };

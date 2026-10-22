@@ -6,7 +6,7 @@
 #include "AssetRegistry/AssetRegistryModule.h"
 #include "Building/DataAssets/SliceDataAsset/SliceDataAsset.h"
 #include "Building/Widgets/SliceItemDescription/SliceItemDescription.h"
-#include "Building/Widgets/SliceMenuSlot/SliceMenuSlot.h"
+#include "Building/Widgets/BuildingSlot/BuildingMenuSlot.h"
 #include "Components/CanvasPanel.h"
 #include "Components/WrapBox.h"
 #include "Inventory/Crafting/Structs/RecipeEntryResultStruct/RecipeEntryResultStruct.h"
@@ -55,7 +55,7 @@ void USkyportCreatorMenu::InitializeDockingList()
 		if (!SliceDataAsset->GetItemManifest().GetItemType().MatchesTag(DockingRoofType)) continue;
 		
 		DockingDataAssets.Add(SliceDataAsset);
-		USliceMenuSlot* DockingSlot = CreateWidget<USliceMenuSlot>(GetOwningPlayer(), SliceMenuSlotClass);
+		UBuildingMenuSlot* DockingSlot = CreateWidget<UBuildingMenuSlot>(GetOwningPlayer(), SliceMenuSlotClass);
 		DockingSlot->SetIndex(Index);
 		
 		const FInv_TextFragment* TextFragment = SliceDataAsset->GetItemManifest().GetFragmentOfTypeWithTag<FInv_TextFragment>(FragmentTags::ItemNameFragment);

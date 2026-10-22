@@ -10,7 +10,7 @@ class USliceItemDescription;
 class UCanvasPanel;
 class USlider;
 class USkyportBuilderButton;
-class USliceMenuSlot;
+class UBuildingMenuSlot;
 class UVerticalBox;
 class UScrollBox;
 
@@ -35,8 +35,8 @@ public:
 	virtual FReply NativeOnMouseButtonUp(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent) override;
 	
 	void AddWidgetToSkyportSliceVerticalBox(UUserWidget* Widget);
-	void AddMenuSliceToMainScrollBox(USliceMenuSlot* SliceSlot);
-	void AddMenuSliceToBaseScrollBox(USliceMenuSlot* SliceSlot);
+	void AddMenuSliceToMainScrollBox(UBuildingMenuSlot* SliceSlot);
+	void AddMenuSliceToBaseScrollBox(UBuildingMenuSlot* SliceSlot);
 	void ClearSkyportSliceVerticalBox();
 	void SetMenuType(ESliceMenuType MenuType);
 	

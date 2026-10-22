@@ -13,7 +13,7 @@
 #include "Building/Widgets/SkyportBuilderButton/SkyportBuilderButton.h"
 #include "Building/Widgets/SkyportSliceSlot/SkyportSliceSlot.h"
 #include "Building/Widgets/SliceItemDescription/SliceItemDescription.h"
-#include "Building/Widgets/SliceMenuSlot/SliceMenuSlot.h"
+#include "Building/Widgets/BuildingSlot/BuildingMenuSlot.h"
 #include "Components/CanvasPanel.h"
 #include "Inventory/Crafting/Structs/RecipeEntryResultStruct/RecipeEntryResultStruct.h"
 #include "Inventory/InventoryManagement/Components/PlayerInventoryComponent/Inv_PlayerInventoryComponent.h"
@@ -186,7 +186,7 @@ void UBuilderComponent::CreateSliceSlots()
 		USliceDataAsset* SliceDataAsset = SliceDataAssets[i];
 		if (SliceDataAsset->GetItemManifest().GetItemType().MatchesTag(DockingRoofTagType)) continue;
 		
-		USliceMenuSlot* SliceSlot = CreateWidget<USliceMenuSlot>(OwningController.Get(), SliceSlotClass);
+		UBuildingMenuSlot* SliceSlot = CreateWidget<UBuildingMenuSlot>(OwningController.Get(), SliceSlotClass);
 		
 		const FInv_TextFragment* TextFragment = SliceDataAsset->GetItemManifest().GetFragmentOfTypeWithTag<FInv_TextFragment>(FragmentTags::ItemNameFragment);
 		const FInv_ImageFragment* ImageFragment = SliceDataAsset->GetItemManifest().GetFragmentOfTypeWithTag<FInv_ImageFragment>(FragmentTags::IconFragment);

@@ -4,17 +4,17 @@
 
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
-#include "SliceMenuSlot.generated.h"
+#include "BuildingMenuSlot.generated.h"
 
 class UTextBlock;
 class UImage;
 
-DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FSliceSlotClicked, int32, Index, const FPointerEvent&, MouseEvent);
-DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FSliceSlotHovered, int32, Index);
-DECLARE_DYNAMIC_MULTICAST_DELEGATE(FSliceSlotUnhovered);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FBuildingSlotClicked, int32, Index, const FPointerEvent&, MouseEvent);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FBuildingSlotHovered, int32, Index);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FBuildingSlotUnhovered);
 
 UCLASS()
-class SUNDOWN4REAL_API USliceMenuSlot : public UUserWidget
+class SUNDOWN4REAL_API UBuildingMenuSlot : public UUserWidget
 {
 	GENERATED_BODY()
 	
@@ -28,9 +28,9 @@ public:
 	void SetSliceName(FText Text);
 	void SetIndex(int IndexToSet);
 	
-	FSliceSlotClicked SliceSlotClicked;
-	FSliceSlotHovered SliceSlotHovered;
-	FSliceSlotUnhovered SliceSlotUnhovered;
+	FBuildingSlotClicked SliceSlotClicked;
+	FBuildingSlotHovered SliceSlotHovered;
+	FBuildingSlotUnhovered SliceSlotUnhovered;
 	
 private:
 	
