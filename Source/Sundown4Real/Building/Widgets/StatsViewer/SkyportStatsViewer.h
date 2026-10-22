@@ -11,7 +11,7 @@
 class UTextBlock;
 
 UCLASS()
-class SUNDOWN4REAL_API USkyportStatsViewer : public UUserWidget
+class SUNDOWN4REAL_API USkyportStatsViewer : public UUserWidget, public ISliceInterface
 {
 	GENERATED_BODY()
 	

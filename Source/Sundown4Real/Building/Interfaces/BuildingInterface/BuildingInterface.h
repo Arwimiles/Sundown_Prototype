@@ -29,4 +29,9 @@ public:
 	UFUNCTION(BlueprintNativeEvent)
 	void PlaceBuilding();
 	
+	UFUNCTION(BlueprintNativeEvent)
+	void SetNotPlaceable();
+	
+	UFUNCTION(BlueprintNativeEvent)
+	void SetPlaceable();
 };

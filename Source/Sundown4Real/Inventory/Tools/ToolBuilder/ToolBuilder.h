@@ -41,6 +41,7 @@ protected:
 
 private:
 	
+	bool bCanPlaceBuilding;
 	bool bBuildingOnCorrectSurface;
 	
 	EPendingBuildingType PendingBuildingType;
@@ -55,7 +56,7 @@ private:
 	float HoverLocationDistance;
 	
 	UPROPERTY(EditAnywhere, Category = "Building")
-	float NormalTolerance { .003 };
+	double NormalTolerance { .003 };
 	
 	UPROPERTY(EditAnywhere, Category = "Building")
 	UInteriorModuleDataAsset* DebugDataAsset;
@@ -63,7 +64,7 @@ private:
 	virtual void PrimaryUseTool() override;
 	
 	FHitResult RaycastSkyport() const;
-	bool GetCanPlaceBuilding() const;
+	void DetermineIfBuildingIsPlaceable();
 	void SetBuildingLocation();
 
 };

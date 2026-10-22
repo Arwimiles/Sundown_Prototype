@@ -34,10 +34,11 @@ void AToolBuilder::Tick(float DeltaTime)
 	if (IsValid(PendingBuilding))
     {
     	SetBuildingLocation();
+		DetermineIfBuildingIsPlaceable();
     }
 }
 
-bool AToolBuilder::GetCanPlaceBuilding() const
+void AToolBuilder::DetermineIfBuildingIsPlaceable()
 {
 	if (PendingBuilding->GetClass()->ImplementsInterface(UBuildingInterface::StaticClass()))
 	{
@@ -45,24 +46,30 @@ bool AToolBuilder::GetCanPlaceBuilding() const
 		
 		if (bBuildingIsNotColliding && bBuildingOnCorrectSurface)
 		{
-			return true;
+			Execute_SetPlaceable(PendingBuilding);
+			bCanPlaceBuilding = true;
 		}
-		return false;
+		else
+		{
+			Execute_SetNotPlaceable(PendingBuilding);
+			bCanPlaceBuilding = false;
+		}
 	}
-	return false;
+	else
+	{
+		Execute_SetNotPlaceable(PendingBuilding);
+        bCanPlaceBuilding = false;
+	}
+
 }
 
 void AToolBuilder::PrimaryUseTool()
 {
 	if (IsValid(PendingBuilding))
 	{
-		bool bCanPlaceBuilding = GetCanPlaceBuilding();
 		if (bCanPlaceBuilding == true)
 		{
-			if (PendingBuilding->GetClass()->ImplementsInterface(UBuildingInterface::StaticClass()))
-	        {
-	            Execute_PlaceBuilding(PendingBuilding);
-	        }
+			Execute_PlaceBuilding(PendingBuilding);
 	        
 	        PendingBuilding = nullptr;
 		}
@@ -108,15 +115,15 @@ void AToolBuilder::SetBuildingLocation()
 			PendingBuilding->SetActorRotation(OutHit.ImpactNormal.Rotation());
 		}
 		
-		if (OutHit.ImpactNormal.Z < 0 + NormalTolerance)
-		{
-			if (PendingBuildingType == EPendingBuildingType::Wall) bBuildingOnCorrectSurface = false;
-			else if (PendingBuildingType == EPendingBuildingType::Floor) bBuildingOnCorrectSurface = true;
-		}
-		else if (OutHit.ImpactNormal.Z > 1 - NormalTolerance)
+		if (OutHit.ImpactNormal.Z < (0 + NormalTolerance))
 		{
 			if (PendingBuildingType == EPendingBuildingType::Wall) bBuildingOnCorrectSurface = true;
 			else if (PendingBuildingType == EPendingBuildingType::Floor) bBuildingOnCorrectSurface = false;
+		}
+		else if (OutHit.ImpactNormal.Z > (1 - NormalTolerance))
+		{
+			if (PendingBuildingType == EPendingBuildingType::Wall) bBuildingOnCorrectSurface = false;
+			else if (PendingBuildingType == EPendingBuildingType::Floor) bBuildingOnCorrectSurface = true;
 		}
 		else
 		{
@@ -134,7 +141,7 @@ void AToolBuilder::SetBuildingLocation()
 		const FVector Direction = camRot.Vector();
 		const FVector TraceEnd = TraceStart + (Direction * HoverLocationDistance);
 		
-		PendingBuilding->SetActorLocationAndRotation(TraceEnd, camRot);
+		PendingBuilding->SetActorLocationAndRotation(TraceEnd, FRotator(0, camRot.Yaw, 0));
 		bBuildingOnCorrectSurface = false;
 	}
 	
