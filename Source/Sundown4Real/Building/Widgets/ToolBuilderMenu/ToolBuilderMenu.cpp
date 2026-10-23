@@ -25,7 +25,6 @@ void UToolBuilderMenu::NativeOnInitialized()
 	InitializeBuildingAssets();
 	InitalizeExteriorAssets();
 	ShowInteriorUtility();
-
 }
 
 void UToolBuilderMenu::InitializeBuildingAssets()
@@ -55,6 +54,7 @@ void UToolBuilderMenu::InitializeBuildingAssets()
 		
 		DockingSlot->SetSliceImage(ImageFragment->GetIcon());
 		DockingSlot->SetSliceName(TextFragment->GetText());
+		DockingSlot->SliceSlotClicked.AddDynamic(this, &ThisClass::InteriorModuleClicked);
 		
 		Index++;
 		
@@ -96,6 +96,7 @@ void UToolBuilderMenu::InitalizeExteriorAssets()
 		
 		DockingSlot->SetSliceImage(ImageFragment->GetIcon());
 		DockingSlot->SetSliceName(TextFragment->GetText());
+		DockingSlot->SliceSlotClicked.AddDynamic(this, &ThisClass::ExteriorStructureClicked);
 		
 		Index++;
 		
@@ -130,5 +131,22 @@ void UToolBuilderMenu::DisableButton(UButton* Button)
 void UToolBuilderMenu::SetActiveList(UWrapBox* List, UButton* Button)
 {
 	DisableButton(Button);
-	Switcher_Menu->SetActiveWidget(List);
+	
+	WrapBox_InteriorUtility->SetVisibility(ESlateVisibility::Collapsed);
+	WrapBox_Decoration->SetVisibility(ESlateVisibility::Collapsed);
+	WrapBox_Exterior->SetVisibility(ESlateVisibility::Collapsed);
+	
+	List->SetVisibility(ESlateVisibility::SelfHitTestInvisible);
+}
+
+void UToolBuilderMenu::InteriorModuleClicked(int32 Index, const FPointerEvent& MouseEvent)
+{
+	UInteriorModuleDataAsset* SelectedDataAsset = InteriorDataAssets[Index];
+	MenuSpawnInteriorModule.Broadcast(SelectedDataAsset);
+}
+
+void UToolBuilderMenu::ExteriorStructureClicked(int32 Index, const FPointerEvent& MouseEvent)
+{
+	UExteriorStructureDataAsset* SelectedDataAsset = ExteriorDataAssets[Index];
+	MenuSpawnExteriorStructure.Broadcast(SelectedDataAsset);
 }

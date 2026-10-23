@@ -5,6 +5,7 @@
 
 #include "Blueprint/UserWidget.h"
 #include "Building/Widgets/DockingBuildingMenu/SkyportCreatorMenu.h"
+#include "Building/Widgets/ToolBuilderMenu/ToolBuilderMenu.h"
 #include "Components/Image.h"
 #include "Interaction/Component/InteractorComponent.h"
 #include "Inventory/InventoryManagement/Utils/Inv_InventoryStatics.h"

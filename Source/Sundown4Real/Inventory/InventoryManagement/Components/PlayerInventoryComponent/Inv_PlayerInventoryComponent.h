@@ -8,6 +8,7 @@
 #include "Inv_PlayerInventoryComponent.generated.h"
 
 
+class UToolBuilderMenu;
 struct FRecipeEntryResultStruct;
 class USliceDataAsset;
 class USkyportCreatorMenu;
@@ -44,6 +45,8 @@ public:
 	void CloseSkyportCreatorMenu();
 	virtual void OpenInventoryMenu() override;
 	void SetIsInventoryOpen(bool bState);
+	
+	
 	void RemoveRecipeQueryItems(TArray<FRecipeEntryResultStruct> RecipeEntryResultStructs);
 	
 	// Functions that will hide or show the storage menu if you're interacting with one

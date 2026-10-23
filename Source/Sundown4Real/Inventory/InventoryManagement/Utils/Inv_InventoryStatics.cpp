@@ -4,6 +4,7 @@
 #include "Inventory/InventoryManagement/Utils/Inv_InventoryStatics.h"
 
 #include "Building/Skyport/Components/BuilderComponent.h"
+#include "Building/ToolBuilding/ToolBuilderComponent/ToolBuilderComponent.h"
 #include "GameFramework/PlayerController.h"
 #include "Interaction/Component/InteractorComponent.h"
 #include "Inventory/InventoryManagement/Components/PlayerInventoryComponent/Inv_PlayerInventoryComponent.h"
@@ -23,6 +24,14 @@ UBuilderComponent* UInv_InventoryStatics::GetPlayerBuilderComponent(const APlaye
 	
 	UBuilderComponent* BuilderComponent = PlayerController->FindComponentByClass<UBuilderComponent>();
 	return BuilderComponent;
+}
+
+UToolBuilderComponent* UInv_InventoryStatics::GetToolBuilderComponent(const APlayerController* PlayerController)
+{
+	if (!IsValid(PlayerController)) return nullptr;
+	
+	UToolBuilderComponent* ToolBuilderComponent = PlayerController->FindComponentByClass<UToolBuilderComponent>();
+	return ToolBuilderComponent;
 }
 
 UInteractorComponent* UInv_InventoryStatics::GetInteractorComponent(const APlayerController* PlayerController)

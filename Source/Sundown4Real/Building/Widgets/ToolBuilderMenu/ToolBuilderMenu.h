@@ -13,9 +13,10 @@ class UButton;
 class UBuildingMenuSlot;
 class UWidgetSwitcher;
 class UWrapBox;
-/**
- * 
- */
+
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FSpawnInteriorModule, UInteriorModuleDataAsset*, DataAsset);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FSpawnExteriorStructure, UExteriorStructureDataAsset*, DataAsset);
+
 UCLASS()
 class SUNDOWN4REAL_API UToolBuilderMenu : public UUserWidget
 {
@@ -36,6 +37,15 @@ public:
     UFUNCTION()
     void ShowExteriors();
 	
+	UFUNCTION()
+	void InteriorModuleClicked(int32 Index, const FPointerEvent& MouseEvent);
+	
+	UFUNCTION()
+	void ExteriorStructureClicked(int32 Index, const FPointerEvent& MouseEvent);
+	
+	FSpawnInteriorModule MenuSpawnInteriorModule;
+	FSpawnExteriorStructure MenuSpawnExteriorStructure;
+	
 private:
 	
 	void DisableButton(UButton* Button);
@@ -46,9 +56,6 @@ private:
 	
 	UPROPERTY()
 	TArray<UExteriorStructureDataAsset*> ExteriorDataAssets;
-	
-	UPROPERTY(meta = (BindWidget))
-	TObjectPtr<UWidgetSwitcher> Switcher_Menu;
 	
 	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UWrapBox> WrapBox_InteriorUtility;
